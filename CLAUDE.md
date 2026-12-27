@@ -23,6 +23,7 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 - The `backend` branch is not merged into `main` until the user says so.
 
 ## Not decided yet (use placeholders, never invent)
+Test settings must never show on the site as if they were real (27 Dec 2026: made-up registration dates did, and the user objected).
 Registration dates, prizes, rounds and scoring criteria, rules, contact, date the data is deleted. The B-RIG page text is written from the college website and needs the club's check.
 
 ## Before publishing
