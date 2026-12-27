@@ -28,6 +28,7 @@ Then open http://localhost:8000 from this folder.
 
 `live.js` replaces the details in `config.js` with what admins saved. If the server can't be reached, `config.js` is used.
 Admin, evaluator, check-in and project pages share `staff.js` and `staff.css`. Put text that people typed inside the `h` template there, which makes it safe.
+The `-clear.png` logos have no background and are for the top of the home page; the footer uses the originals.
 The footer is repeated in `index.html`, `about.html` and `b-rig.html`: change all three.
 
 ## Accounts
@@ -37,6 +38,5 @@ The footer is repeated in `index.html`, `about.html` and `b-rig.html`: change al
 - For the real site, put the project address and **publishable** key in `accounts`. Never the secret key.
 
 ## Before going live
-- Official logo files and approval for logos and wording.
 - Confirm the problem statement codes and that they can be public.
 - The privacy note in `register.html`: have the college check it, and fill in the contact and deletion date.

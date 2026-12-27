@@ -16,7 +16,8 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 - 12 Feb 2027 4 pm to 13 Feb 2027 4 pm, 24 hours, in person, AB3 first floor.
 - UG and PG students of Amrita, Coimbatore only. Teams of 4. Problem statement and idea abstract are required.
 - Wording: "Thematic Hackathon in Collaboration with IIC", as plain text under the title.
-- Amrita logo far left and larger, then B-RIG without its white background. The hexagon logo also goes on the register and B-RIG pages.
+- All six logos (Amrita far left, B-RIG, TIFAC, IIC, CybeReach, WiCyS) at the top and bottom of the home page. Top: see-through logos straight on the sky, no box, then "presents", then BlockCatalyst. The hexagon logo also goes on the register and B-RIG pages.
+- Use the logo files the user supplied; do not ask to download others. The college has approved the logos.
 - Footer: white strip of logos (Amrita, B-RIG, TIFAC, IIC, CybeReach, WiCyS), links, copyright. About links to Amrita, CybeReach, WiCyS and B-RIG.
 - Admin, evaluator, check-in and project pages are built and connected to the test backend.
 - The `backend` branch is not merged into `main` until the user says so.
@@ -25,5 +26,4 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 Registration dates, prizes, rounds and scoring criteria, rules, contact, date the data is deleted. The B-RIG page text is written from the college website and needs the club's check.
 
 ## Before publishing
-- Official high-resolution RIG and Amrita logos (current ones come from pasted images). Show them unaltered.
-- College approval for logo use and the "presents at" / "Hosted by" wording.
+- Have the college check the privacy note, and the club check the B-RIG page text.
