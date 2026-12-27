@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Score teams · BlockCatalyst</title>
+<link rel="icon" href="../site-train/favicon.svg">
+<link rel="stylesheet" href="../site-train/base.css">
+<link rel="stylesheet" href="../site-train/staff.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header><a class="home" href="../site-train/index.html">Block<span>Catalyst</span></a><span class="role">Evaluator</span><nav class="other" id="other" aria-label="Your other pages"></nav><button class="out" id="logout" type="button" hidden>Log out</button></header>
+<main class="gate sheet" id="gate" hidden></main>
+<main class="desk" id="inside" hidden>
+  <div id="notices"></div>
+  <div class="heading"><h2 id="progress"></h2><label id="rounds" hidden>Round <select id="round"></select></label></div>
+  <p id="none" hidden></p>
+  <ul class="coaches" id="coaches" aria-label="My teams"></ul>
+  <div class="score" id="score" hidden>
+    <article class="entry sheet" id="entry"></article>
+    <form class="card sheet" id="card" novalidate></form>
+  </div>
+</main>
+<p id="say" role="status"></p>
+<script src="../site-train/config.js"></script>
+<script src="demo.js"></script>
+<script src="../site-train/staff.js"></script>
+<script src="../site-train/score.js"></script>
+</body>
+</html>

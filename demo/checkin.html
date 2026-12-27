@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Check-in · BlockCatalyst</title>
+<link rel="icon" href="../site-train/favicon.svg">
+<link rel="stylesheet" href="../site-train/base.css">
+<link rel="stylesheet" href="../site-train/staff.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header><a class="home" href="../site-train/index.html">Block<span>Catalyst</span></a><span class="role">Check-in</span><nav class="other" id="other" aria-label="Your other pages"></nav><button class="out" id="logout" type="button" hidden>Log out</button></header>
+<main class="gate sheet" id="gate" hidden></main>
+<main class="gatehouse" id="inside" hidden>
+  <h1>Check people in</h1>
+  <section class="sheet" id="scan">
+    <div class="eye" id="eye" hidden><video id="video" muted playsinline></video></div>
+    <p id="camera-note"></p>
+    <button class="ticket-btn" id="camera" type="button">Scan a ticket</button>
+    <form id="typed"><label>Or type the 8 characters under the code<input id="short" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required></label><button class="plain">Find team</button></form>
+  </section>
+  <section class="sheet" id="found" hidden></section>
+</main>
+<p id="say" role="status"></p>
+<script src="../site-train/config.js"></script>
+<script src="demo.js"></script>
+<script src="../site-train/staff.js"></script>
+<script src="../site-train/checkin.js"></script>
+</body>
+</html>

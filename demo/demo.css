@@ -1,0 +1,5 @@
+.sample{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:8px clamp(16px,3vw,36px);background:var(--gold);color:var(--ink);border-bottom:3px solid var(--ink)}
+.sample p{margin-right:auto}
+.sample a{font-weight:700;padding:8px 0;text-underline-offset:4px}
+.sample [aria-current]{text-decoration:none;border-bottom:3px solid var(--ink)}
+#logout,#other{display:none}
