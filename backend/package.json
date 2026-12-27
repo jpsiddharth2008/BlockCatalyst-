@@ -1,0 +1,15 @@
+{
+  "name": "blockcatalyst-backend",
+  "private": true,
+  "description": "Supabase setup for BlockCatalyst: tables, access rules, functions and tests",
+  "scripts": {
+    "db": "supabase db start",
+    "start": "supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta",
+    "stop": "supabase stop",
+    "reset": "supabase db reset",
+    "test": "supabase test db"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0"
+  }
+}

@@ -1,0 +1,36 @@
+-- Fake people for the tests. Everything is undone at the end of each test file.
+create extension if not exists pgtap with schema extensions;
+-- Start from "nothing decided yet", whatever seed.sql set.
+update public.event_settings set registration_opens_at = null, registration_closes_at = null, team_min = null, team_max = null, allow_mixed_colleges = null, max_teams = null;
+create schema tests;
+create function tests.person(p_name text, p_college text default 'College A', p_role public.app_role default null) returns uuid language plpgsql as $$
+declare u uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, email) values (u, lower(p_name) || '@example.test');
+  insert into public.profiles (user_id, full_name, phone, college_other, course, study_year) values (u, p_name || ' Test', '+91 00000 00000', p_college, 'CSE', 2);
+  if p_role is not null then insert into public.user_roles (user_id, role) values (u, p_role); end if;
+  return u;
+end $$;
+create function tests.id(p_name text) returns uuid language sql security definer as $$ select id from auth.users where email = lower(p_name) || '@example.test' $$;
+create function tests.login(p_name text, p_aal text default 'aal1') returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', tests.id(p_name), 'role', 'authenticated', 'aal', p_aal)::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+create function tests.visitor() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('role', 'anon', true);
+end $$;
+-- How many rows this person gets or changes. -1 = refused.
+create function tests.rows(p_sql text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute p_sql; get diagnostics n = row_count; return n;
+exception when insufficient_privilege then return -1;
+end $$;
+create function tests.code(p_leader text) returns text language sql security definer as $$
+  select i.code from private.team_invites i join public.teams t on t.id = i.team_id where t.leader_id = tests.id(p_leader) $$;
+create function tests.team(p_leader text) returns uuid language sql security definer as $$ select team_id from public.team_members where user_id = tests.id(p_leader) $$;
+grant usage on schema tests to anon, authenticated;
+grant execute on all functions in schema tests to anon, authenticated;
