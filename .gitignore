@@ -16,3 +16,6 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# login for the demo on this computer
+backend/demo-login.txt
