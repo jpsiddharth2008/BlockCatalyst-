@@ -19,7 +19,9 @@ const CONFIG = {
   mentors: null,
   contact: null,      // public email or phone for questions
   rulesUrl: null,     // link to the rules once they are written
-  accounts: null,     // stays null until a real login service is connected (see README)
+  // The login service. null = preview: the pages work but send nothing.
+  // On this computer, port 5184 uses the test backend (see backend/README.md). Both values are safe to be public.
+  accounts: location.host === 'localhost:5184' ? { url: 'http://127.0.0.1:54321', key: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', google: false } : null,
 
   // The 7 blocks of the train, front to back. Change the labels here.
   // Their details come from the fields above.

@@ -8,26 +8,65 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="office.css">
 </head>
-<body>
-<header><a class="home" href="index.html">Block<span>Catalyst</span></a><a class="swap" href="login.html">Already have a ticket? Log in</a></header>
+<body data-page="register">
+<header><a class="home" href="index.html">Block<span>Catalyst</span></a><a class="swap" id="swap" href="login.html">Already have a ticket? Log in</a><button class="swap link" id="logout" type="button" hidden>Log out</button></header>
 <main>
 <p class="notice" id="notice" hidden></p>
 <div class="shadow"><div class="ticket">
-  <form id="register" novalidate>
+  <section class="mine">
     <h1>Get your ticket</h1>
-    <div class="grid">
-      <h2>You</h2>
-      <p class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></p>
-      <p class="field"><label for="college">College or organisation</label><input id="college" name="college" autocomplete="organization" required></p>
-      <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
-      <p class="field"><label for="password">Password, 8 characters or more</label><span class="pw"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
-      <h2>Your crew and destination</h2>
-      <p class="field"><label for="team">Team name</label><input id="team" name="team" autocomplete="off" maxlength="40" required></p>
-      <p class="field"><label for="track">Track</label><select id="track" name="track" required><option value="">Choose a track</option></select></p>
-      <p class="field full"><label for="problem">Problem statement</label><select id="problem" name="problem"><option value="">Decide later</option></select></p>
+    <ol class="stops" id="stops" aria-label="Steps"><li>Account</li><li>You</li><li>Team</li></ol>
+
+    <form id="account" novalidate hidden>
+      <button type="button" class="plain wide" id="google" hidden>Continue with Google</button>
+      <div class="grid">
+        <p class="field full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+        <p class="field full"><label for="password">Password, 8 characters or more</label><span class="pw"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
+      </div>
+      <div class="end"><button class="ticket-btn">Next stop</button></div>
+    </form>
+
+    <div id="sent" hidden>
+      <h2 class="step" tabindex="-1">Check your email</h2>
+      <p>We sent a link to <b id="sent-to"></b>. Open it to carry on with your ticket. It can take a few minutes, and it may be in your spam folder.</p>
+      <p>Already have an account with this email? <a href="login.html">Log in</a> instead.</p>
+      <div class="end"><button type="button" class="plain" id="resend">Send it again</button></div>
     </div>
-    <div class="end"><button class="ticket-btn">Punch my ticket</button><p id="result" role="status"></p></div>
-  </form>
+
+    <form id="you" novalidate hidden>
+      <div class="grid">
+        <p class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required></p>
+        <p class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 \-]{8,18}" required></p>
+        <p class="field full"><label for="college">College. Pick it from the list, or type its full name</label><input id="college" name="college" list="colleges" autocomplete="organization" minlength="2" maxlength="160" required><datalist id="colleges"></datalist></p>
+        <p class="field"><label for="course">Course</label><input id="course" name="course" autocomplete="off" minlength="2" maxlength="100" required></p>
+        <p class="field"><label for="year">Year of study</label><select id="year" name="year" required><option value="">Choose a year</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></p>
+        <div class="field full">
+          <label class="tick"><input type="checkbox" id="consent" name="consent" required> I agree to the privacy note below.</label>
+          <details><summary>Privacy note</summary>
+            <p>We keep your name, email, phone, college, course, year, team and submitted work to run this hackathon. Your teammates see your name. Organisers see everything you enter. Evaluators see your team's work with a team number, not your name.</p>
+            <p>Your data is deleted after the event. Deletion date: to be announced. Questions: <span id="privacy-contact">contact to be announced</span>.</p>
+          </details>
+        </div>
+      </div>
+      <div class="end"><button class="ticket-btn">Next stop</button></div>
+    </form>
+
+    <form id="crew" novalidate hidden>
+      <fieldset class="choice"><legend class="sr">Start or join a team</legend>
+        <label><input type="radio" name="how" value="start" checked> Start a team</label>
+        <label><input type="radio" name="how" value="join"> Join with a code</label>
+      </fieldset>
+      <div class="grid" id="start-team">
+        <p class="field full"><label for="team">Team name</label><input id="team" name="team" autocomplete="off" minlength="2" maxlength="40" required></p>
+        <p class="field full"><label for="problem">Problem statement. You can change it later</label><select id="problem" name="problem"><option value="">Decide later</option></select></p>
+      </div>
+      <div class="grid" id="join-team" hidden>
+        <p class="field full"><label for="code">Invite code from your team leader</label><input id="code" name="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="8" maxlength="12" required></p>
+      </div>
+      <div class="end"><button class="ticket-btn">Get my ticket</button></div>
+    </form>
+    <p id="result" role="status"></p>
+  </section>
   <aside class="stub" id="stub" aria-label="Your ticket so far">
     <p class="stub-top">Admit one block</p>
     <p class="big" id="s-block">PS --</p>
@@ -38,6 +77,7 @@
 </div></div>
 </main>
 <script src="config.js"></script>
+<script src="assets/vendor/supabase.js"></script>
 <script src="account.js"></script>
 <script src="office.js"></script>
 </body>

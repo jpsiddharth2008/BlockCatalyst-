@@ -20,16 +20,15 @@ Then open http://localhost:8000 from this folder.
 
 ## Pages
 - `index.html` the journey: hero with the 7-block train, telegram, rail yard, timeline, prizes, venue, sponsors, FAQ
-- `register.html`, `login.html`, `ticket.html` the ticket office
+- `register.html`, `login.html`, `reset.html`, `ticket.html` the ticket office
 
-## Connect real accounts
-Register and login are designs only. They send nothing and say so on the page.
-1. Choose the service (Supabase was the plan) and create the project.
-2. Fill in the two functions in `account.js` and `accounts` in `config.js`.
-3. Make `ticket.html` load the logged-in person's ticket, and add log out and password reset.
-4. Set access rules so people can read only their own registration.
+## Accounts
+`account.js` is the only file that talks to the login service, and `office.js` runs the register, login, reset and ticket pages.
+- `accounts: null` in `config.js` means preview: the pages work but send nothing.
+- At `http://localhost:5184` they use the test backend. See `../backend/README.md`.
+- For the real site, put the project address and **publishable** key in `accounts`. Never the secret key.
 
 ## Before going live
 - Official logo files and approval for logos and wording.
 - Confirm the problem statement codes and that they can be public.
-- A privacy note, because registration collects names and emails.
+- The privacy note in `register.html`: have the college check it, and fill in the contact and deletion date.

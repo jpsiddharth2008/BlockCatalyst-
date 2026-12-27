@@ -5,6 +5,7 @@ The website for the BlockCatalyst blockchain hackathon, organised by the Blockch
 | Folder | What it holds |
 |---|---|
 | `site-train/` | The website. Plain HTML, CSS and JavaScript, no build step |
+| `backend/` | Accounts, teams, submissions and evaluation, on Supabase. Runs on your own computer for now |
 | `references/` | Design notes |
 | `CLAUDE.md` | Design decisions already made. Read it before changing the look |
 
