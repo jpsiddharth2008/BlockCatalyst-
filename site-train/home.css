@@ -2,26 +2,28 @@
    The page scrolls as normal. .screen stays put while .hero passes behind it, and home.js turns
    the distance scrolled into the train's position. Without .ride (no script, reduced motion or a very
    short window) nothing is pinned and the blocks stand in rows. --u is one drawing unit. */
-.hero{--u:clamp(.66px,min(.2vh - .45px,.13vw),1.5px);--cw:max(240px,264*var(--u));--rail:32px;--gap:52px;position:relative;background:#3d5a45}
+.hero{--u:clamp(.66px,min(.19vh - .45px,.13vw),1.5px);--cw:max(240px,264*var(--u));--rail:32px;--gap:min(36px,4.4vh);position:relative;background:#3d5a45}
 .screen{position:relative;overflow:clip;display:flex;flex-direction:column;background:linear-gradient(#8fc3cf 0%,#cfe0cf 34%,#f8d9a0 58%,#f0a873 78%)}
 .ride .screen{position:sticky;top:0;height:100vh;height:100svh}
 .sun{position:absolute;right:9%;bottom:27%;width:min(170px,24vh);aspect-ratio:1;border-radius:50%;background:#fff0bd;box-shadow:0 0 0 22px #fff0bd55,0 0 0 50px #fff0bd2a}
 .top{position:relative;z-index:3;flex:none;pointer-events:none}   /* its empty area must not cover the train on phones */
 .bar,.copy>*{pointer-events:auto}
-.bar{padding:min(14px,1.6vh) clamp(18px,6vw,88px) 0}
-.under{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:min(8px,1vh)}
-.presents{font:400 clamp(20px,min(2.2vw,3.6vh),28px)/1.2 var(--type)}
-.logos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px clamp(12px,2.4vw,40px)}
-.logos img{width:auto;height:clamp(46px,min(7.6vh,5.6vw),66px)}
+.menu{padding:0 clamp(18px,6vw,88px);background:var(--ink);color:var(--cream);pointer-events:auto}
+.menu a:last-child{margin-left:auto}
+.bar{padding:min(24px,2.4vh) clamp(18px,6vw,88px) 0}
+/* each logo has its own height so that they all look the same size */
+.logos{display:flex;align-items:center;gap:clamp(20px,4.4vw,64px);--h:clamp(44px,min(8.4vh,6.4vw),72px)}
+.logos img{width:auto;height:var(--h)}
+.logos img:nth-child(1){height:calc(.8*var(--h))}.logos img:nth-child(4){height:calc(.86*var(--h))}
 nav{display:flex;gap:clamp(14px,2.2vw,30px)}
 nav a{font-weight:700;text-decoration:none;padding:10px 0;border-bottom:3px solid transparent;white-space:nowrap}
-nav a:hover{border-color:var(--red)}
-.copy{padding:min(.6vh,6px) clamp(18px,6vw,88px) 0}
-h1{font-size:clamp(38px,min(11vw,17vh),150px);white-space:nowrap;letter-spacing:-.01em;text-shadow:.04em .04em 0 var(--cream)}
+nav a:hover{border-color:var(--gold)}
+.copy{padding:min(4.6vh,44px) clamp(18px,6vw,88px) 0}
+h1{font-size:clamp(38px,min(11vw,13vh),150px);white-space:nowrap;letter-spacing:-.01em;text-shadow:.04em .04em 0 var(--cream)}
 h1 span{color:var(--red)}
-.kind{font:400 clamp(16px,min(2vw,3.2vh),24px)/1.3 var(--type);margin:min(1.6vh,14px) 0 6px}
+.kind{font:400 clamp(16px,min(2vw,2.6vh),24px)/1.3 var(--type);margin:min(1.6vh,14px) 0 6px}
 .lead{font-size:clamp(17px,min(1.7vw,2.7vh),21px);max-width:46em;line-height:1.45}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:min(2.4vh,24px)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:min(1.7vh,24px)}
 .board{background:var(--ink);color:var(--cream);border-radius:8px;padding:10px 13px 11px;box-shadow:5px 5px 0 #16233f55}
 .board>p{font:400 14px/1.2 var(--type);margin-bottom:7px;color:var(--gold)}
 .flaps{display:flex;flex-wrap:wrap;gap:6px 14px}
@@ -261,10 +263,10 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
   .cargo a{justify-self:start}
 }
 @media(max-width:1060px){.wide{display:none}}
-@media(max-width:480px){.bar a[href="about.html"]{display:none}}
 @media(max-width:700px){
   .hero{--u:.8px;--cw:230px;--gap:36px}
-  .logos img{height:40px}.logos{gap:8px 14px}
+  .logos{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;justify-items:center;gap:14px 20px;--h:46px}
+  .bar{padding-top:16px}.copy{padding-top:28px}
   .sun{width:130px;right:9%;bottom:44%}
   .ride .hint{display:block;position:absolute;left:18px;right:18px;top:100%;margin-top:18px;text-align:center;color:var(--cream);font:400 17px/1.3 var(--type)}
   .word b{min-width:0;width:clamp(15px,5.4vw,27px);font-size:clamp(12px,3.9vw,19px);line-height:32px}
@@ -288,7 +290,7 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
 /* short phones: tighten the text so the whole train shows on the first screen */
 @media(max-width:700px) and (max-height:760px){
   .hero{--u:.7px;--gap:34px}
-  .copy{padding-top:6px}
+  .copy{padding-top:22px}
   .lead{font-size:16px;line-height:1.4}
   .kind{margin:8px 0 4px;font-size:15px}
   .row{gap:12px 24px;margin-top:12px}
