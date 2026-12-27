@@ -1,0 +1,35 @@
+# BlockCatalyst train site
+
+Plain HTML, CSS and JavaScript. No build step.
+
+## Edit
+`config.js` holds the date, venue, team size, timeline, prizes, sponsors, tracks and problem statements.
+To add track 7 or 8, give its entry a `name` and fill `problems`; its train appears by itself.
+The four timeline stage names are suggestions, not confirmed.
+
+### The 7 blocks on the train
+- Labels: the `blocks` list in `config.js`, front to back.
+- Details: the fields at the top of `config.js` (`format`, `eligibility`, `entryFee`, `judging`, `contact` and so on). `null` shows "To be announced".
+- The last block's date comes from the timeline entry marked `closes: true`. Prizes come from `prizes`.
+- Which detail sits in which block, and the colours: `BLOCKS` in `home.js`.
+- The short codes are worked out from the text, so editing one block changes its code and every code after it. They illustrate a chain and secure nothing.
+
+## Preview
+    python -m http.server 8000
+Then open http://localhost:8000 from this folder.
+
+## Pages
+- `index.html` the journey: hero with the 7-block train, telegram, rail yard, timeline, prizes, venue, sponsors, FAQ
+- `register.html`, `login.html`, `ticket.html` the ticket office
+
+## Connect real accounts
+Register and login are designs only. They send nothing and say so on the page.
+1. Choose the service (Supabase was the plan) and create the project.
+2. Fill in the two functions in `account.js` and `accounts` in `config.js`.
+3. Make `ticket.html` load the logged-in person's ticket, and add log out and password reset.
+4. Set access rules so people can read only their own registration.
+
+## Before going live
+- Official logo files and approval for logos and wording.
+- Confirm the problem statement codes and that they can be public.
+- A privacy note, because registration collects names and emails.

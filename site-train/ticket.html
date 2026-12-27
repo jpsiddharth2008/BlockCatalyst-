@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My ticket · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="office.css">
+</head>
+<body>
+<header><a class="home" href="index.html">Block<span>Catalyst</span></a><a class="swap" href="index.html#tracks">See the tracks</a></header>
+<main>
+<p class="notice" id="notice" hidden></p>
+<div class="shadow"><div class="ticket">
+  <section class="mine" id="mine">
+    <h1>My ticket</h1>
+    <dl class="facts"><dt>Passenger</dt><dd id="m-name"></dd><dt>Crew</dt><dd id="m-team"></dd><dt>Track</dt><dd id="m-track"></dd><dt>Problem</dt><dd id="m-problem"></dd><dt>Departure</dt><dd id="m-date"></dd><dt>Station</dt><dd id="m-venue"></dd></dl>
+    <p class="end"><a class="ticket-btn" id="m-go" href="register.html">Get your ticket</a></p>
+  </section>
+  <aside class="stub" id="stub" aria-label="Your ticket so far">
+    <p class="stub-top">Admit one block</p>
+    <p class="big" id="s-block">PS --</p>
+    <dl><dt>Passenger</dt><dd id="s-name"></dd><dt>Crew</dt><dd id="s-team"></dd><dt>Track</dt><dd id="s-track"></dd></dl>
+    <div class="barcode" aria-hidden="true"></div>
+    <span class="punch" aria-hidden="true"></span><span class="mark" aria-hidden="true">Preview</span>
+  </aside>
+</div></div>
+</main>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="office.js"></script>
+</body>
+</html>

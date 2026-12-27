@@ -1,0 +1,18 @@
+# Shared copies of the site: make a fresh one when needed
+*.zip
+
+# Secrets never go in the repo
+.env
+.env.*
+!.env.example
+
+# Tools and local Supabase files
+node_modules/
+.branches/
+.temp/
+
+# Computer clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

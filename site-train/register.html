@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get your ticket · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="office.css">
+</head>
+<body>
+<header><a class="home" href="index.html">Block<span>Catalyst</span></a><a class="swap" href="login.html">Already have a ticket? Log in</a></header>
+<main>
+<p class="notice" id="notice" hidden></p>
+<div class="shadow"><div class="ticket">
+  <form id="register" novalidate>
+    <h1>Get your ticket</h1>
+    <div class="grid">
+      <h2>You</h2>
+      <p class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></p>
+      <p class="field"><label for="college">College or organisation</label><input id="college" name="college" autocomplete="organization" required></p>
+      <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+      <p class="field"><label for="password">Password, 8 characters or more</label><span class="pw"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
+      <h2>Your crew and destination</h2>
+      <p class="field"><label for="team">Team name</label><input id="team" name="team" autocomplete="off" maxlength="40" required></p>
+      <p class="field"><label for="track">Track</label><select id="track" name="track" required><option value="">Choose a track</option></select></p>
+      <p class="field full"><label for="problem">Problem statement</label><select id="problem" name="problem"><option value="">Decide later</option></select></p>
+    </div>
+    <div class="end"><button class="ticket-btn">Punch my ticket</button><p id="result" role="status"></p></div>
+  </form>
+  <aside class="stub" id="stub" aria-label="Your ticket so far">
+    <p class="stub-top">Admit one block</p>
+    <p class="big" id="s-block">PS --</p>
+    <dl><dt>Passenger</dt><dd id="s-name"></dd><dt>Crew</dt><dd id="s-team"></dd><dt>Track</dt><dd id="s-track"></dd></dl>
+    <div class="barcode" aria-hidden="true"></div>
+    <span class="punch" aria-hidden="true"></span><span class="mark" aria-hidden="true">Preview</span>
+  </aside>
+</div></div>
+</main>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="office.js"></script>
+</body>
+</html>
