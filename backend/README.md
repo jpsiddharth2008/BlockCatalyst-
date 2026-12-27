@@ -21,8 +21,9 @@ Emails are never sent. Read them, and click their links, at http://127.0.0.1:543
 |---|---|
 | `npm run start` / `npm run stop` | Start or stop the test backend. Stopping keeps the data |
 | `npm run reset` | Empty the test database and rebuild it from the files here |
-| `bash test-rules.sh` | Check every rule (Git Bash). Needs an empty database |
+| `bash test-rules.sh` | Check every rule (Git Bash). It undoes its own changes |
 | `bash test-same-moment.sh` | Check two people doing the same thing at once |
+| `node make-admin.js name@example.test` | Make someone who signed up an admin |
 | `bash test-mail-link.sh asha@example.test` | Print the link from someone's newest email |
 
 ## What is where
@@ -30,11 +31,12 @@ Emails are never sent. Read them, and click their links, at http://127.0.0.1:543
 |---|---|
 | `migrations/..100_tables.sql` | What is stored |
 | `migrations/..200_access.sql` | Who can read and change it |
-| `migrations/..300_teams.sql` | Details, teams, invite codes, tickets |
+| `migrations/..300_teams.sql` | Contact details, teams of 4, tickets |
 | `migrations/..400_evaluation.sql` | Submissions, PDFs, evaluators, scores, results |
 | `migrations/..500_event_day.sql` | Check-in, roles, admin tools |
 | `migrations/..600_tracks.sql` | The 6 tracks and 20 problems |
-| `seed.sql` | Made-up settings for your computer only: registration open, teams of 2 to 4 |
+| `migrations/..700_role_pages.sql` | What the admin, evaluator and project pages read |
+| `seed.sql` | For your computer only: opens registration |
 
 Once the real project is online, never edit an old migration. Add a new numbered file instead.
 
@@ -49,17 +51,23 @@ Nobody can become an admin from the website. After they sign up, run this once i
 
     insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = 'their email';
 
-After that, admins give roles with `set_role`. Admins must also log in with an authenticator app; its setup page comes with the admin pages.
+On your own computer, `make-admin.js` does the same. The next time they log in, the site shows a code to scan with an authenticator app. After that, admins give roles on the People page.
+
+## How teams work
+- One contact person signs up and registers all 4 members. The members need no accounts.
+- A roll number can be in only one team.
+- Admins can add and edit teams. If an admin adds one, it goes to whoever signs up with its contact email.
+- One ticket covers the team. Volunteers tick each member who has arrived.
+- Evaluators see a team number, not names. Everyone is from Amrita, so evaluators step aside themselves when they know a team.
 
 ## Not built yet
 - Sending the emails in `email_queue` (team confirmed, results out). It needs the email service to be chosen.
-- Admin, evaluator, volunteer and submission pages.
 - Google sign-in and CAPTCHA. Both need keys from the real project.
-- The full list of colleges. Only Amrita is in; anyone else types their college name.
+- Scanning tickets on iPhones and most computers. There, volunteers type the 8 characters under the code.
 
 ## Before going live
 1. Ask the college whether student data may be stored outside its servers, and in which country. The plan is Supabase in Mumbai.
-2. Set the event dates, team size and mixed-college rule in `event_settings`. Registration stays closed until they are filled in.
+2. Set the registration dates on the admin Event details page. Registration stays closed until then. Add the round and its criteria on the Evaluation page.
 3. Connect the email service, raise its hourly limit, and turn on CAPTCHA.
 4. Have the college check the privacy note in `register.html`, and fill in the contact and deletion date.
 5. Move to a plan with daily backups, export the data before each deadline, and copy the PDFs separately: database backups leave them out.

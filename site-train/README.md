@@ -22,6 +22,14 @@ Then open http://localhost:8000 from this folder.
 - `index.html` the journey: hero with the 7-block train, telegram, rail yard, timeline, prizes, venue, sponsors, FAQ
 - `register.html`, `login.html`, `reset.html`, `ticket.html` the ticket office
 
+- `about.html`, `b-rig.html` who is behind it
+- `submit.html` a team's project and results
+- `admin.html`, `score.html`, `checkin.html` for admins, evaluators and check-in volunteers
+
+`live.js` replaces the details in `config.js` with what admins saved. If the server can't be reached, `config.js` is used.
+Admin, evaluator, check-in and project pages share `staff.js` and `staff.css`. Put text that people typed inside the `h` template there, which makes it safe.
+The footer is repeated in `index.html`, `about.html` and `b-rig.html`: change all three.
+
 ## Accounts
 `account.js` is the only file that talks to the login service, and `office.js` runs the register, login, reset and ticket pages.
 - `accounts: null` in `config.js` means preview: the pages work but send nothing.

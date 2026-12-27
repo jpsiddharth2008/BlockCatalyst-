@@ -22,6 +22,12 @@ const ACCOUNT = (() => {
     over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.',
     email_address_invalid: 'Check the email address.',
     signup_disabled: 'Registration is not open.',
+    mfa_verification_failed: 'That code is not right. Try the newest one.',
+    mfa_challenge_expired: 'That took too long. Try the newest code.',
+    42501: 'You are not allowed to do this.',
+    23503: 'This is already in use, so it cannot be removed.',
+    23505: 'That is already used. Choose another.',
+    22007: 'Check the date.',
     23514: 'Something you typed does not fit. Check each field and try again.'
   };
   const explain = e => {
@@ -36,7 +42,7 @@ const ACCOUNT = (() => {
   const call = async (name, details) => ok(await db.rpc(name, details));
 
   return {
-    connected: true, linkProblem, fromReset, google: Boolean(set.google),
+    connected: true, linkProblem, fromReset, google: Boolean(set.google), test: /\/\/(127\.0\.0\.1|localhost)[:/]/.test(set.url),
     async signedIn() { return Boolean((await db.auth.getSession()).data.session); },
     async signUp(email, password, next) { ok(await db.auth.signUp({ email, password, options: { emailRedirectTo: page(next) } })); },
     async resend(email, next) { ok(await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: page(next) } })); },
@@ -47,14 +53,44 @@ const ACCOUNT = (() => {
     async setPassword(password) { ok(await db.auth.updateUser({ password })); },
 
     home: () => call('my_home'),
-    async colleges() { return ok(await db.from('colleges').select('id, name').order('name')); },
-    saveProfile: d => call('save_profile', { p_full_name: d.name, p_phone: d.phone, p_college_id: d.collegeId, p_college_other: d.collegeOther, p_course: d.course, p_study_year: Number(d.year), p_consent: d.consent }),
-    createTeam: name => call('create_team', { p_name: name }),
-    async joinTeam(code) { const r = await call('join_team', { p_code: code }); if (!r.ok) throw new Error(r.message); },
-    leaveTeam: () => call('leave_team'),
-    removeMember: id => call('remove_member', { p_user: id }),
-    newCode: () => call('new_invite_code'),
-    chooseProblem: code => call('choose_problem', { p_code: code }),
-    confirmTeam: () => call('confirm_team')
+    saveProfile: d => call('save_profile', { p_full_name: d.name, p_phone: d.phone, p_consent: d.consent }),
+    saveTeam: d => call('save_team', { p_name: d.team, p_problem: d.problem, p_abstract: d.abstract, p_members: d.members }),
+    withdraw: () => call('withdraw_team'),
+
+    /* where each person's own page is */
+    async landing() {
+      const me = await call('my_home'), is = r => me.roles.includes(r);
+      return is('admin') ? 'admin.html' : is('evaluator') ? (me.profile ? 'score.html' : 'register.html') : is('volunteer') && !me.team ? 'checkin.html' : 'ticket.html';
+    },
+    async notices() { return ok(await db.from('announcements').select('id, title, body, audience, published_at').lte('published_at', new Date().toISOString()).order('published_at', { ascending: false }).limit(20)); },
+
+    /* projects and their PDFs */
+    myWork: () => call('my_work'),
+    myResults: () => call('my_results'),
+    async upload(path, file) { ok(await db.storage.from('submissions').upload(path, file, { contentType: 'application/pdf' })); },
+    async dropFile(path) { await db.storage.from('submissions').remove([path]); },
+    async fileLink(path) { return ok(await db.storage.from('submissions').createSignedUrl(path, 600)).signedUrl; },
+
+    /* the authenticator app that admins need: 'done', 'ask' or 'setup' */
+    async codeStep() {
+      const level = ok(await db.auth.mfa.getAuthenticatorAssuranceLevel());
+      return level.currentLevel === 'aal2' ? 'done' : level.nextLevel === 'aal2' ? 'ask' : 'setup';
+    },
+    async startSetup() {
+      for (const f of ok(await db.auth.mfa.listFactors()).all.filter(f => f.status !== 'verified')) await db.auth.mfa.unenroll({ factorId: f.id });   // an earlier try that was not finished
+      const f = ok(await db.auth.mfa.enroll({ factorType: 'totp', issuer: 'BlockCatalyst', friendlyName: 'Authenticator app' }));
+      return { id: f.id, picture: f.totp.qr_code, secret: f.totp.secret };
+    },
+    async enterCode(code, id) { ok(await db.auth.mfa.challengeAndVerify({ factorId: id || ok(await db.auth.mfa.listFactors()).totp[0].id, code })); },
+
+    /* the staff pages. The database decides what each person may read or change. */
+    call,
+    async list(table, order = 'id', match = {}) { return ok(await db.from(table).select('*').match(match).order(order)); },
+    async save(table, values, match) {
+      const rows = ok(await (match ? db.from(table).update(values).match(match) : db.from(table).insert(values)).select());
+      if (!rows.length) throw new Error('Nothing was saved. Log in again and retry.');
+      return rows[0];
+    },
+    async remove(table, match) { ok(await db.from(table).delete().match(match)); }
   };
 })();

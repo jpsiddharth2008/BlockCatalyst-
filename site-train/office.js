@@ -52,7 +52,7 @@ const problemWith = el => {
   if (el.type === 'checkbox') return el.required && !el.checked ? 'Tick this to carry on.' : '';
   if (el.validity.valueMissing || (el.required && !el.value.trim())) return el.tagName === 'SELECT' ? 'Choose one.' : 'Fill this in.';
   if (el.validity.typeMismatch) return 'Enter an email like name@college.edu.';
-  if (el.validity.patternMismatch) return 'Use digits only, like 98765 43210.';
+  if (el.validity.patternMismatch) return el.dataset.hint;
   if (el.validity.tooShort || (el.minLength > 0 && el.value.trim().length < el.minLength)) return `Use ${el.minLength} characters or more.`;
   return '';
 };
@@ -66,7 +66,7 @@ function mark(el) {
   return false;
 }
 function check(form) {
-  const bad = [...form.querySelectorAll('.field input,.field select')].filter(el => !el.closest('[hidden]') && !mark(el));
+  const bad = [...form.querySelectorAll('.field input,.field select,.field textarea')].filter(el => !el.closest('[hidden]') && !mark(el));
   bad[0]?.focus();
   return !bad.length;
 }
@@ -83,7 +83,7 @@ async function act(task) {
 }
 const onSubmit = (form, task) => form.addEventListener('submit', e => { e.preventDefault(); if (check(form)) act(task); });
 
-/* leaving or removing someone needs a second tap */
+/* withdrawing needs a second tap */
 function twice(button, question, task) {
   const label = button.textContent; let timer;
   const calm = () => { clearTimeout(timer); button.textContent = label; button.classList.remove('sure'); };
@@ -100,92 +100,108 @@ function showLogout() { $('logout').hidden = false; if ($('swap')) $('swap').hid
 if ($('google') && ACCOUNT.google) { $('google').hidden = false; $('google').onclick = () => act(() => ACCOUNT.withGoogle(page === 'register' ? 'register.html' + location.search : 'ticket.html')); }
 
 if (page === 'register') {
-  const STEPS = ['account', 'you', 'crew'], problem = $('problem');
-  const asked = new URLSearchParams(location.search).get('problem');
-  const wanted = trackOf(asked) ? asked : '';
+  const STEPS = ['account', 'you', 'crew', 'idea'], problem = $('problem');
+  const query = new URLSearchParams(location.search), asked = query.get('problem'), wanted = trackOf(asked) ? asked : '', editing = query.has('edit');
   const next = 'register.html' + (wanted ? '?problem=' + encodeURIComponent(wanted) : '');   // where the email link returns to
-  const crew = $('crew'), joining = () => crew.elements.how.value === 'join';
-  let colleges = [], email = '';
+  let email = '', staff = false, size = parseInt(CONFIG.teamSize, 10) || 4;
 
   const show = (step, focus) => {
     [...STEPS, 'sent'].forEach(id => $(id).hidden = id !== step);
     const now = step === 'sent' ? 0 : STEPS.indexOf(step);
     [...$('stops').children].forEach((li, i) => { li.className = i < now ? 'done' : ''; i === now ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
-    if (focus) (step === 'sent' ? $('sent').querySelector('.step') : $(step).querySelector('input:not([type=radio])')).focus();
+    if (focus) { document.querySelector('.ticket').scrollIntoView(); (step === 'sent' ? $('sent').querySelector('.step') : $(step).querySelector('input,select')).focus({ preventScroll: true }); }
   };
-  const read = () => ({ name: $('name').value.trim(), team: joining() ? 'Joining a team' : $('team').value.trim(), problem: joining() ? '' : problem.value });
-  const refresh = () => { document.querySelector('.ticket').classList.remove('punched'); drawStub(read()); };
 
-  fillProblems(problem); problem.value = wanted;
+  /* one set of boxes for each member */
+  function drawPeople() {
+    $('people').innerHTML = Array.from({ length: size }, (_, i) => `<fieldset class="person"><legend>Member ${i + 1}</legend><div class="grid">
+      <p class="field"><label for="m${i}-name">Full name</label><input id="m${i}-name" autocomplete="off" minlength="2" maxlength="100" required></p>
+      <p class="field"><label for="m${i}-roll">Roll number</label><input id="m${i}-roll" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" pattern="[A-Za-z0-9.\\/ \\-]{4,30}" data-hint="Use letters, digits and dots only." required></p>
+      <p class="field"><label for="m${i}-dept">Department</label><input id="m${i}-dept" autocomplete="off" minlength="2" maxlength="100" required></p>
+      <p class="field"><label for="m${i}-year">Year</label><select id="m${i}-year" required><option value="">Choose a year</option>${[1, 2, 3, 4, 5, 6].map(y => `<option>${y}</option>`).join('')}</select></p></div></fieldset>`).join('');
+  }
+  const members = () => Array.from({ length: size }, (_, i) => ({ name: $(`m${i}-name`).value.trim(), roll_number: $(`m${i}-roll`).value.trim(), department: $(`m${i}-dept`).value.trim(), year: $(`m${i}-year`).value }));
+  const read = () => ({ name: $('name').value.trim(), team: $('team').value.trim(), problem: problem.value, abstract: $('abstract').value.trim(), members: members() });
+  const fill = d => {
+    $('name').value = d.name || $('name').value; $('team').value = d.team || ''; problem.value = d.problem || ''; $('abstract').value = d.abstract || '';
+    (d.members || []).slice(0, size).forEach((m, i) => { $(`m${i}-name`).value = m.name; $(`m${i}-roll`).value = m.roll_number; $(`m${i}-dept`).value = m.department; $(`m${i}-year`).value = m.year; });
+  };
+  const refresh = () => {
+    document.querySelector('.ticket').classList.remove('punched'); drawStub(read());
+    $('count').textContent = `${$('abstract').value.trim().length} of 3,000 characters, at least 50`;
+  };
+  // kept in this tab only, so a reload does not lose the form. Cleared once the team is registered.
+  const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(read())); } catch {} };
+
+  drawPeople(); fillProblems(problem);
   if (CONFIG.contact) $('privacy-contact').textContent = CONFIG.contact;
-  crew.addEventListener('change', e => {
-    if (e.target.name === 'how') { $('start-team').hidden = joining(); $('join-team').hidden = !joining(); say(''); }
-  });
-  $('you').addEventListener('input', refresh); crew.addEventListener('input', refresh); crew.addEventListener('change', refresh);
+  ['you', 'crew', 'idea'].forEach(id => $(id).addEventListener('input', () => { refresh(); if (!editing) keep(); }));
+  $('back').onclick = () => { say(''); show('crew', true); };
 
   onSubmit($('account'), async () => {
     if (!ACCOUNT.connected) return show('you', true);
     email = $('email').value.trim();
     await ACCOUNT.signUp(email, $('password').value, next);
     $('password').value = ''; $('sent-to').textContent = email; show('sent', true);
+    if (ACCOUNT.test) { $('notice').hidden = false; $('notice').innerHTML = 'Test backend: no real email is sent. <a href="http://127.0.0.1:54324" target="_blank" rel="noopener">Open the test inbox</a>'; }
   });
   $('resend').onclick = () => act(async () => { await ACCOUNT.resend(email, next); say('Sent again.', true); });
 
   onSubmit($('you'), async () => {
     if (ACCOUNT.connected) {
-      const typed = $('college').value.trim(), match = colleges.find(c => c.name.toLowerCase() === typed.toLowerCase());
-      await ACCOUNT.saveProfile({ name: $('name').value, phone: $('phone').value, course: $('course').value, year: $('year').value,
-        collegeId: match ? match.id : null, collegeOther: match ? null : typed, consent: $('consent').checked });
+      await ACCOUNT.saveProfile({ name: $('name').value, phone: $('phone').value, consent: $('consent').checked });
+      if (staff || (await ACCOUNT.home()).team) return go(await ACCOUNT.landing());   // an organiser may have added this team already
     }
-    show('crew', true);
+    if (!$('m0-name').value) $('m0-name').value = $('name').value.trim();
+    show('crew', true); refresh();
   });
 
-  onSubmit(crew, async () => {
-    if (ACCOUNT.connected) {
-      if (joining()) await ACCOUNT.joinTeam($('code').value);
-      else {
-        await ACCOUNT.createTeam($('team').value);
-        // The team exists now. If only the problem fails to save, it can be chosen on the ticket page.
-        if (problem.value) await ACCOUNT.chooseProblem(problem.value).catch(() => {});
-      }
-      return go('ticket.html');
-    }
-    // preview only: keeps the visible ticket text in this tab, never the email, phone or password
-    try { sessionStorage.setItem(KEY, JSON.stringify(read())); } catch {}
+  onSubmit($('crew'), async () => {
+    const rolls = members().map(m => m.roll_number.toUpperCase().replace(/\s/g, '')), twin = rolls.findIndex((r, i) => rolls.indexOf(r) !== i);
+    if (twin > 0) { $(`m${twin}-roll`).focus(); throw new Error(`Members ${rolls.indexOf(rolls[twin]) + 1} and ${twin + 1} have the same roll number.`); }
+    show('idea', true);
+  });
+
+  onSubmit($('idea'), async () => {
+    if (ACCOUNT.connected) { await ACCOUNT.saveTeam(read()); try { sessionStorage.removeItem(KEY); } catch {} return go('ticket.html'); }
+    keep();
     document.querySelector('.ticket').classList.add('punched');
     $('result').classList.remove('bad');
     $('result').innerHTML = 'Preview only. You are not registered and nothing was sent. <a href="ticket.html">See the ticket page</a>';
   });
 
-  if (!ACCOUNT.connected) {
-    const old = saved();   // coming back from "Change my ticket"
-    $('name').value = old.name || '';
-    if (old.team && old.team !== 'Joining a team') $('team').value = old.team;
-    if (!wanted) problem.value = old.problem || '';
-    show('account');
-  } else act(async () => {
-    if (!await ACCOUNT.signedIn()) { show('account'); if (ACCOUNT.linkProblem) say(ACCOUNT.linkProblem + ' Fill in your email and password again.'); return; }
+  const start = d => { fill(d); if (wanted) problem.value = wanted; refresh(); };
+  if (!ACCOUNT.connected) { start(saved()); show('account'); }
+  else act(async () => {
+    if (!await ACCOUNT.signedIn()) { start(saved()); show('account'); if (ACCOUNT.linkProblem) say(ACCOUNT.linkProblem + ' Fill in your email and password again.'); return; }
     showLogout();
     const me = await ACCOUNT.home();
-    if (me.team) return go('ticket.html');
-    if (me.profile) { $('name').value = me.profile.full_name; show('crew'); }
-    else {
-      show('you');
-      colleges = await ACCOUNT.colleges();
-      $('colleges').append(...colleges.map(c => new Option(c.name)));
+    if (me.team_size !== size) { size = me.team_size; drawPeople(); }
+    if (me.team) {
+      if (!editing || !me.team.can_change) return go('ticket.html');
+      $('title').textContent = 'Change your team'; $('finish').textContent = 'Save changes';
+      if (me.team.members.length > size) say(`A team has ${size} members now, so only the first ${size} are shown.`);
+      fill({ name: me.profile?.full_name, team: me.team.name, problem: me.team.problem_code, abstract: me.team.abstract, members: me.team.members });
+      show('crew'); refresh(); return;
     }
-    refresh();
+    staff = me.roles.includes('admin') || me.roles.includes('evaluator');   // they need their details here, but no team
+    if (staff && me.profile) return go(await ACCOUNT.landing());
+    start(saved());
+    if (me.profile) { $('name').value = me.profile.full_name; if (!$('m0-name').value) $('m0-name').value = me.profile.full_name; }
+    if (!staff && !me.registration_open) { $('notice').hidden = false; $('notice').textContent = 'Registration is not open right now, so a team cannot be registered.'; }
+    else if (me.cancelled) { $('notice').hidden = false; $('notice').textContent = `Your team ${me.cancelled} was cancelled. You can register again.`; }
+    show(me.profile ? 'crew' : 'you'); refresh();
   });
-  drawStub(read());
+  refresh();
 }
 
 if (page === 'login') {
   onSubmit($('login'), async () => {
     if (!ACCOUNT.connected) return say('Accounts are not open yet. Nothing was sent.');
     await ACCOUNT.logIn($('email').value.trim(), $('password').value);
-    go('ticket.html');
+    go(await ACCOUNT.landing());
   });
-  if (ACCOUNT.connected) act(async () => { if (await ACCOUNT.signedIn()) go('ticket.html'); });
+  if (ACCOUNT.connected) act(async () => { if (await ACCOUNT.signedIn()) go(await ACCOUNT.landing()); });
 }
 
 if (page === 'reset') {
@@ -194,7 +210,7 @@ if (page === 'reset') {
     await ACCOUNT.sendReset($('email').value.trim());
     say('If that email has an account, a link is on its way.', true);
   });
-  onSubmit($('change'), async () => { await ACCOUNT.setPassword($('password').value); go('ticket.html'); });
+  onSubmit($('change'), async () => { await ACCOUNT.setPassword($('password').value); go(await ACCOUNT.landing()); });
   if (ACCOUNT.connected) act(async () => {
     if (ACCOUNT.linkProblem) return say(ACCOUNT.linkProblem);
     if (ACCOUNT.fromReset && await ACCOUNT.signedIn()) { $('reset-title').textContent = 'Set a new password'; $('ask').hidden = true; $('change').hidden = false; $('password').focus(); }
@@ -202,64 +218,41 @@ if (page === 'reset') {
 }
 
 if (page === 'ticket') {
-  const STATUS = { forming: 'Not confirmed yet', confirmed: 'Confirmed', waitlisted: 'On the waiting list', cancelled: 'Cancelled' };
+  const STATUS = { confirmed: 'Confirmed', waitlisted: 'On the waiting list' };
   const facts = d => {
     const t = trackOf(d.problem), p = t?.problems.find(([code]) => code === d.problem);
     $('m-name').textContent = d.name || 'Your name';
     $('m-team').textContent = d.team || 'Your team';
     $('m-track').textContent = t ? `${t.no}. ${t.name}` : 'Not chosen yet';
     $('m-problem').textContent = p ? `${p[0]}: ${p[1]}` : 'Not chosen yet';
-    $('m-date').textContent = CONFIG.start ? new Date(CONFIG.start).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }) : TBA;
+    $('m-date').textContent = CONFIG.days() ? `${CONFIG.days()}, ${CONFIG.hours()}` : TBA;
     $('m-venue').textContent = CONFIG.venue || TBA;
     drawStub(d);
   };
 
-  /* what still stands between this team and its tickets */
-  const missing = (me, team) => {
-    if (me.team_min == null || me.team_max == null) return 'Team size is to be announced. You can confirm once it is.';
-    const people = team.members.length, list = [];
-    if (people < me.team_min) list.push(`${me.team_min - people} more ${me.team_min - people === 1 ? 'person' : 'people'}`);
-    if (!team.problem_code) list.push('a problem statement');
-    return list.length ? `Before you confirm, your team needs ${list.join(' and ')}.` : '';
-  };
-
   function draw(me) {
-    const team = me.team, lead = team.is_leader, open = team.can_change && team.status !== 'cancelled';
-    facts({ name: me.profile?.full_name, team: team.name, problem: team.problem_code });
+    const team = me.team;
+    facts({ name: me.profile?.full_name, team: `${team.name} (Team ${team.number})`, problem: team.problem_code });
     $('m-status-label').hidden = $('m-status').hidden = false;
-    $('m-status').textContent = STATUS[team.status] + (me.checked_in_at ? ', checked in' : '');
+    $('m-status').textContent = STATUS[team.status];
     $('m-go').parentElement.hidden = true; $('crew').hidden = false;
-
+    $('needs').textContent = team.status === 'waitlisted' ? 'Every place is taken for now. We will email you if one opens.' : 'Show this code at the check-in desk. One code covers your whole team.';
     $('members').replaceChildren(...team.members.map(m => {
-      const li = document.createElement('li'), who = document.createElement('span');
-      who.textContent = m.name + (m.is_me ? ' (you)' : '') + (m.is_leader ? ', leader' : '');
-      li.append(who);
-      if (lead && !m.is_me && open) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'plain'; b.textContent = 'Remove'; b.setAttribute('aria-label', 'Remove ' + m.name);
-        twice(b, 'Tap again to remove', change(() => ACCOUNT.removeMember(m.user_id))); li.append(b);
-      }
-      return li;
+      const li = document.createElement('li'), who = document.createElement('span'), what = document.createElement('small');
+      who.textContent = m.name; what.textContent = `${m.roll_number}, ${m.department}, year ${m.year}${m.checked_in_at ? ', checked in' : ''}`;
+      li.append(who, what); return li;
     }));
-    $('invite').hidden = !open || !team.invite_code || (me.team_max != null && team.members.length >= me.team_max);
-    $('code').textContent = team.invite_code || ''; $('new-code').hidden = !lead;
-    $('pick').hidden = !(lead && me.registration_open && team.status !== 'cancelled');
-    $('problem').value = team.problem_code || '';
-
-    const forming = team.status === 'forming', gap = missing(me, team);
-    $('needs').textContent = team.status === 'cancelled' ? 'This team was cancelled. Leave it to start or join another.'
-      : team.status === 'waitlisted' ? 'Your team is on the waiting list. We will email you if a place opens.'
-      : !forming ? '' : !me.registration_open ? 'Registration is closed, so this team cannot be confirmed.'
-      : gap || (lead ? 'Your team is ready to confirm.' : 'Your team is ready. Your leader can confirm it.');
-    $('confirm').hidden = !(lead && forming && me.registration_open); $('confirm').disabled = Boolean(gap);
-    $('leave').hidden = !(open || team.status === 'cancelled');
-
+    $('m-abstract').textContent = team.abstract;
+    $('changes').hidden = !team.can_change;
     $('qr').hidden = !me.ticket; $('barcode').hidden = Boolean(me.ticket);
     if (me.ticket) {
       const code = qrcode(0, 'M'); code.addData(me.ticket); code.make();
       $('qr').innerHTML = code.createSvgTag({ scalable: true, margin: 4 });
       $('qr').firstElementChild.setAttribute('role', 'img'); $('qr').firstElementChild.setAttribute('aria-label', 'Your check-in code');
+      $('short').textContent = (me.ticket.slice(0, 4) + ' ' + me.ticket.slice(4, 8)).toUpperCase();
     }
+    $('project').hidden = team.status !== 'confirmed';
+    $('checkin').hidden = !me.roles.includes('volunteer');
     $('mark').hidden = true;
     document.querySelector('.ticket').classList.toggle('punched', team.status === 'confirmed');
   }
@@ -268,7 +261,15 @@ if (page === 'ticket') {
     if (!me.team) return go('register.html');
     draw(me);
   };
-  const change = task => async () => { await task(); await load(); };
+  const notices = async () => {
+    const list = (await ACCOUNT.notices()).filter(n => n.audience !== 'evaluators');
+    $('notices').hidden = !list.length;
+    $('notice-list').replaceChildren(...list.map(n => {
+      const li = document.createElement('li'), title = document.createElement('b'), when = document.createElement('small'), body = document.createElement('p');
+      title.textContent = n.title; when.textContent = new Date(n.published_at).toLocaleDateString(undefined, { dateStyle: 'medium' }); body.textContent = n.body;
+      li.append(title, when, body); return li;
+    }));
+  };
 
   if (!ACCOUNT.connected) {
     const d = saved();
@@ -276,17 +277,9 @@ if (page === 'ticket') {
     if (d.name) { $('m-go').textContent = 'Change my ticket'; document.querySelector('.ticket').classList.add('punched'); }
   } else {
     facts({}); $('m-go').parentElement.hidden = true;
-    fillProblems($('problem'));
-    $('problem').onchange = () => $('problem').value && act(change(() => ACCOUNT.chooseProblem($('problem').value)));
-    $('copy').onclick = () => act(async () => {
-      try { await navigator.clipboard.writeText($('code').textContent); } catch { throw new Error('Copying is blocked here. Select the code and copy it.'); }
-      say('Code copied.', true);
-    });
-    $('new-code').onclick = () => act(async () => { await change(ACCOUNT.newCode)(); say('New code made. The old one no longer works.', true); });
-    $('confirm').onclick = () => act(change(ACCOUNT.confirmTeam));
-    twice($('leave'), 'Tap again to leave', change(ACCOUNT.leaveTeam));
-    act(async () => { if (!await ACCOUNT.signedIn()) return go('login.html'); showLogout(); await load(); });
-    // teammates may have joined while this page was in the background
+    twice($('leave'), 'Tap again to withdraw', async () => { await ACCOUNT.withdraw(); go('register.html'); });
+    act(async () => { if (!await ACCOUNT.signedIn()) return go('login.html'); showLogout(); await load(); await notices(); });
+    // an organiser may have changed something while this page was in the background
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('crew').hidden) act(load); });
   }
 }

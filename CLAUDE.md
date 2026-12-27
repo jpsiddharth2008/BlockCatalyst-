@@ -8,12 +8,21 @@ Use the `themed-event-site` skill.
 From those earlier rounds, the team found heavily animated versions too busy: keep motion calm, and do not brand every section as RIG (RIG is a host; there are other sponsors).
 
 ## Train site (25 Dec 2026)
-`site-train/` is the direction the user chose and approved: journey page, rail yard for tracks, ticket-shaped register and login. BlockCatalyst must stay one word on one line, with no boxed label above it. Six tracks and 20 problem statements are in its `config.js`; two tracks are still to come. Accounts work on this computer only, through `backend/` (see its README); nothing is online. Register is three steps (account, you, team) in the same ticket design.
+`site-train/` is the direction the user chose and approved: journey page, rail yard for tracks, ticket-shaped register and login. BlockCatalyst must stay one word on one line, with no boxed label above it. Six tracks and 20 problem statements are in its `config.js`; two tracks are still to come. Accounts work on this computer only, through `backend/` (see its README); nothing is online. Register is four steps (account, you, team, idea) in the same ticket design.
 The user keeps the sunset look. Three dusk heroes were tried and rejected (25 Dec 2026); do not go back to a dusk version unless asked. `site-train/` is the only train version kept: on 26 Dec 2026 the user had the others removed (dusk heroes, `designs/train/`, `chain-express/`).
 26 Dec 2026, the user's design for the sunset hero: 7 blocks coupled from the start, normal scrolling down moves the train left, blocks never shrink, the engine leaves the screen, then the train comes round and stops at a station before the telegram. Touching a block opens a cargo card with key landing-page details (`home.js`, `config.js`). Unknown details stay "To be announced". There is no replay button and no hint telling visitors to touch the flask (the user wants it discovered); touching it starts the reaction (flask boils over, links light up one by one, blocks jolt). `BlockCatalyst-website.zip` is a shareable copy of `site-train/` from 26 Dec 2026. Fonts are stored in `assets/fonts/`.
 
+## Decided by the user (27 Dec 2026)
+- 12 Feb 2027 4 pm to 13 Feb 2027 4 pm, 24 hours, in person, AB3 first floor.
+- UG and PG students of Amrita, Coimbatore only. Teams of 4. Problem statement and idea abstract are required.
+- Wording: "Thematic Hackathon in Collaboration with IIC", as plain text under the title.
+- Amrita logo far left and larger, then B-RIG without its white background. The hexagon logo also goes on the register and B-RIG pages.
+- Footer: white strip of logos (Amrita, B-RIG, TIFAC, IIC, CybeReach, WiCyS), links, copyright. About links to Amrita, CybeReach, WiCyS and B-RIG.
+- Admin, evaluator, check-in and project pages are built and connected to the test backend.
+- The `backend` branch is not merged into `main` until the user says so.
+
 ## Not decided yet (use placeholders, never invent)
-Date, venue, team size, tracks, prizes, rules, registration link.
+Registration dates, prizes, rounds and scoring criteria, rules, contact, date the data is deleted. The B-RIG page text is written from the college website and needs the club's check.
 
 ## Before publishing
 - Official high-resolution RIG and Amrita logos (current ones come from pasted images). Show them unaltered.

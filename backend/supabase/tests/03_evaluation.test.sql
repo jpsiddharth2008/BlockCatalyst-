@@ -1,12 +1,12 @@
 begin;
 \ir helpers.psql
 select no_plan();
-select tests.person('Asha', 'College A'), tests.person('Bala', 'College B'), tests.person('Chitra', 'College C'), tests.person('Root', 'College R', 'admin'),
-  tests.person('Eva', 'College E', 'evaluator'), tests.person('Farid', 'College F', 'evaluator'), tests.person('Gita', ' college a ', 'evaluator');
-update public.event_settings set registration_opens_at = now() - interval '9 days', team_min = 1, team_max = 3, allow_mixed_colleges = true;
+select tests.person('Asha'), tests.person('Bala'), tests.person('Chitra'), tests.person('Root', 'admin'),
+  tests.person('Eva', 'evaluator'), tests.person('Farid', 'evaluator'), tests.person('Gita', 'evaluator');
+update public.event_settings set registration_opens_at = now() - interval '9 days';
 do $$ declare n text; begin
   foreach n in array array['Asha', 'Bala', 'Chitra'] loop
-    perform tests.login(n); perform public.create_team(n || ' crew'); perform public.choose_problem('BRIG26-A0H-PS01'); perform public.confirm_team(); perform set_config('role', 'postgres', true);
+    perform tests.login(n); perform tests.register(n || 'crew'); perform set_config('role', 'postgres', true);
   end loop; end $$;
 insert into public.rounds (name, submissions_open_at, submissions_close_at) values ('Round 1', now() + interval '1 second', now() + interval '1 day');
 create temp table r as select id, id::text as s from public.rounds; grant select on r to authenticated;
@@ -39,12 +39,11 @@ select throws_like('select tests.submit()', 'Submissions are closed%', 'closed e
 select throws_ok(format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'submissions', tests.team('Asha') || '/' || (select s from r) || '/late.pdf'), '42501', null, 'no late PDFs');
 reset role;
 
--- Assigning: Gita shares a college with Asha, typed differently
+-- Assigning
 select tests.login('Root', 'aal2');
 select is(public.assign_evaluators((select id from r)) -> 'teams_short', '[]'::jsonb, 'every team gets enough evaluators');
 select is((select count(*)::int from public.assignments), 6, 'two evaluators for each of three teams');
-select is(tests.job('Gita', 'Asha'), null, 'nobody judges their own college');
-select throws_like($$select public.assign_one((select id from r), tests.team('Asha'), tests.id('Gita'))$$, 'This person cannot judge%', 'not even by hand');
+select throws_like($$select public.assign_one((select id from r), tests.team('Asha'), tests.id('Bala'))$$, 'This person cannot judge%', 'only evaluators can be assigned');
 select is((public.assign_evaluators((select id from r)) ->> 'added')::int, 0, 'running it again adds nothing');
 reset role;
 select ok((select max(n) - min(n) <= 2 from (select count(*) n from public.assignments group by evaluator_id) x), 'work is shared out');
@@ -56,7 +55,7 @@ insert into public.assignments (round_id, team_id, evaluator_id) select r.id, te
 -- Evaluating
 select tests.login('Eva');
 select is(jsonb_array_length(public.my_assignments()), 3, 'an evaluator sees their teams');
-select ok(public.my_assignments()::text !~* 'crew|college|Asha', 'without names or colleges');
+select ok(public.my_assignments()::text !~* 'crew|member|CSE|Asha', 'without names or departments');
 select is((select count(*)::int from storage.objects), 1, 'and can open the PDF');
 select throws_like($$select public.submit_review(tests.job('Farid', 'Asha'), tests.marks(5, 5))$$, 'This team is not assigned%', 'not someone else''s review');
 select throws_like($$select public.submit_review(tests.job('Eva', 'Asha'), tests.marks(11, 5))$$, '"Idea" is scored from 0 to 10%', 'no marks above the maximum');

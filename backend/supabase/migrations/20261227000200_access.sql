@@ -16,7 +16,7 @@ $$;
 
 create function private.my_team_id() returns uuid
 language sql stable security definer set search_path = '' as $$
-  select team_id from public.team_members where user_id = (select auth.uid())
+  select id from public.teams where leader_id = (select auth.uid()) and status <> 'cancelled'
 $$;
 
 create function private.require_user() returns uuid
@@ -56,7 +56,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['colleges','user_roles','event_settings','tracks','problems','site_content','announcements','rounds','criteria','deadline_exceptions'] loop
+  foreach t in array array['user_roles','event_settings','tracks','problems','site_content','announcements','rounds','criteria','deadline_exceptions'] loop
     execute format('create trigger log_change after insert or update or delete on public.%I for each row execute function private.log_change()', t);
   end loop;
   for t in select tablename from pg_tables where schemaname = 'public' loop
@@ -65,14 +65,12 @@ begin
     execute format('grant all on public.%I to service_role', t);
   end loop;
 end $$;
-alter table private.team_invites enable row level security;
-alter table private.invite_attempts enable row level security;
 
 -- Anyone, logged in or not, can read the event details.
 do $$
 declare t text;
 begin
-  foreach t in array array['colleges','tracks','problems'] loop
+  foreach t in array array['tracks','problems'] loop
     execute format('grant select on public.%I to anon, authenticated', t);
     execute format('create policy "anyone reads active" on public.%I for select to anon, authenticated using (is_active)', t);
   end loop;
@@ -92,7 +90,7 @@ create policy "logged in people read theirs" on public.announcements for select 
 do $$
 declare t text;
 begin
-  foreach t in array array['colleges','tracks','problems','announcements','rounds','criteria'] loop
+  foreach t in array array['tracks','problems','announcements','rounds','criteria'] loop
     execute format('grant insert, update, delete on public.%I to authenticated', t);
     execute format('create policy "admins do everything" on public.%I for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()))', t);
   end loop;
@@ -101,7 +99,7 @@ begin
     execute format('create policy "admins update" on public.%I for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()))', t);
   end loop;
   -- Admins read the rest and change it only through functions.
-  foreach t in array array['profiles','user_roles','teams','team_members','tickets','submissions','deadline_exceptions','assignments','reviews','scores','results','checkins','email_queue','audit_log'] loop
+  foreach t in array array['profiles','user_roles','teams','team_members','tickets','submissions','deadline_exceptions','assignments','reviews','scores','results','email_queue','audit_log'] loop
     execute format('grant select on public.%I to authenticated', t);
     execute format('create policy "admins read" on public.%I for select to authenticated using ((select private.is_admin()))', t);
   end loop;
@@ -113,8 +111,7 @@ grant insert (name, sort, guide, submissions_open_at, submissions_close_at), upd
 -- Everyone reads their own.
 create policy "own profile" on public.profiles for select to authenticated using (user_id = (select auth.uid()));
 create policy "own roles" on public.user_roles for select to authenticated using (user_id = (select auth.uid()));
-create policy "own ticket" on public.tickets for select to authenticated using (user_id = (select auth.uid()));
-create policy "own check-in" on public.checkins for select to authenticated using (user_id = (select auth.uid()));
+create policy "own ticket" on public.tickets for select to authenticated using (team_id = (select private.my_team_id()));
 create policy "own team" on public.teams for select to authenticated using (id = (select private.my_team_id()));
 create policy "own team members" on public.team_members for select to authenticated using (team_id = (select private.my_team_id()));
 create policy "own team work" on public.submissions for select to authenticated using (team_id = (select private.my_team_id()));

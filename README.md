@@ -12,7 +12,7 @@ The website for the BlockCatalyst blockchain hackathon, organised by the Blockch
 ## Run it
     cd site-train
     python -m http.server 8000
-Then open http://localhost:8000. Dates, prizes, tracks and other details are in `site-train/config.js`; see `site-train/README.md`.
+Then open http://localhost:8000. Dates, prizes, tracks and other details are in `site-train/config.js` until the backend is online, then on the admin pages; see `site-train/README.md`.
 
 ## Work on it together
 1. Get the latest: `git pull`

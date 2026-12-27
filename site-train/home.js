@@ -9,14 +9,13 @@ const problemCount = open.reduce((n, t) => n + t.problems.length, 0);
 /* ---------- the train: seven blocks, each chained to the one in front ----------
    Labels come from CONFIG.blocks and details from the other CONFIG fields. null shows "To be announced". */
 const hero = document.querySelector('.hero'), screenEl = hero.querySelector('.screen'), rake = $('rake'), card = $('card');
-const day = d => d && new Date(d).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
 const prizeText = CONFIG.prizes.filter(p => p.value).map(p => `${p.place}: ${p.value}`).join(', ');
 const closing = (CONFIG.timeline.find(s => s.closes) || {}).date;
 const BLOCKS = [
-  { color: '#1f6f6a', rows: [['Date', day(CONFIG.start)], ['Venue', CONFIG.venue], ['Format', CONFIG.format], ['Length', CONFIG.duration]] },
-  { color: '#eab03c', dark: true, rows: [['Open to', CONFIG.eligibility], ['Other colleges', CONFIG.otherColleges], ['Entry fee', CONFIG.entryFee]] },
-  { color: '#2f5f95', rows: [['Team size', CONFIG.teamSize], ['Joining alone', CONFIG.joinAlone], ['Mixed-college teams', CONFIG.mixedTeams]] },
-  { color: '#7d3f68', fact: `${problemCount} problems to pick from`, steps: ['Get your ticket', 'Pick a problem', 'Build with your team', 'Present your work'], rows: [['What to submit', CONFIG.submit]] },
+  { color: '#1f6f6a', rows: [['Date', CONFIG.days()], ['Time', CONFIG.hours()], ['Venue', CONFIG.venue], ['Format', CONFIG.format], ['Length', CONFIG.duration]] },
+  { color: '#eab03c', dark: true, rows: [['Open to', CONFIG.eligibility], ['Entry fee', CONFIG.entryFee]] },
+  { color: '#2f5f95', rows: [['Team size', CONFIG.teamSize], ['To register', 'Name, roll number, department and year of every member, a problem statement and your idea abstract']] },
+  { color: '#7d3f68', fact: `${problemCount} problems to pick from`, steps: ['Pick a problem', 'Register your team', 'Build it together', 'Present your work'], rows: [['What to submit', CONFIG.submit]] },
   { color: '#df8234', dark: true, rows: [['Judged on', CONFIG.judging], ['Judges', CONFIG.judges]] },
   { color: '#6f9a63', dark: true, rows: [['Prizes', prizeText], ['Certificates', CONFIG.certificates], ['Food and stay', CONFIG.foodAndStay], ['Mentors', CONFIG.mentors]] },
   { color: '#fdf3dc', dark: true, rows: [['Last date', closing], ['Questions', CONFIG.contact]], ticket: true }
@@ -166,7 +165,7 @@ if (!CONFIG.start) {
     `<span class="word">${[...w].map(c => `<b>${c}</b>`).join('')}</span>`).join('')}</div><span class="sr">Departure date to be announced</span>`;
 } else {
   const end = new Date(CONFIG.start).getTime();
-  const when = new Date(end).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Date(end).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true, timeZone: 'Asia/Kolkata' });
   $('board').innerHTML = `<p>Departs ${when}</p><div class="flaps" role="timer" aria-label="Time until departure">${['Days', 'Hours', 'Min', 'Sec'].map(l => `<div class="flap"><b>--</b>${l}</div>`).join('')}</div>`;
   const cells = [...$('board').querySelectorAll('b')];
   const tick = () => {
@@ -216,7 +215,7 @@ const openFromLink = () => {
   if (el) { el.open = true; el.scrollIntoView(); }
 };
 addEventListener('hashchange', openFromLink);
-addEventListener('load', openFromLink);
+if (document.readyState === 'complete') openFromLink(); else addEventListener('load', openFromLink);
 
 /* timeline */
 $('stops').style.setProperty('--n', CONFIG.timeline.length);
@@ -240,8 +239,9 @@ const TBA = 'To be announced.';
 $('questions').innerHTML = [
   ['Who is behind BlockCatalyst?', 'It is organised by the Blockchain Research Interest Group and hosted by Amrita Vishwa Vidyapeetham.'],
   ['What can I work on?', `There are ${problemCount} problem statements across ${say(open.length)} tracks.${waiting ? ` ${cap(say(waiting))} more to be announced.` : ''}`],
-  ['When and where is it?', `Date: ${CONFIG.start ? new Date(CONFIG.start).toLocaleDateString(undefined, { dateStyle: 'long' }) : 'to be announced'}. Venue: ${CONFIG.venue || 'to be announced'}.`],
-  ['How big can a team be?', CONFIG.teamSize || TBA],
+  ['When and where is it?', CONFIG.start ? `${esc(CONFIG.days())}, ${esc(CONFIG.hours())}. Venue: ${esc(CONFIG.venue || 'to be announced')}.` : TBA],
+  ['Who can take part?', esc(CONFIG.eligibility || TBA)],
+  ['How big can a team be?', esc(CONFIG.teamSize || TBA)],
   ['What are the rules?', CONFIG.rulesUrl ? `<a href="${esc(CONFIG.rulesUrl)}">Read the rules</a>` : TBA]
 ].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 

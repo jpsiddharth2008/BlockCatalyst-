@@ -39,9 +39,9 @@ create policy "team, its evaluators and admins open it" on storage.objects for s
 
 create function private.save_submission(p_round int, p_title text, p_summary text, p_repo_url text, p_video_url text, p_file_path text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare t public.teams := private.lock_my_team(false);
+declare t public.teams := private.lock_my_team();
 begin
-  if t.status <> 'confirmed' then raise exception 'Confirm your team first.'; end if;
+  if t.status <> 'confirmed' then raise exception 'Only confirmed teams can submit.'; end if;
   if not private.submission_open(t.id, p_round::smallint) then raise exception 'Submissions are closed.'; end if;
   if nullif(btrim(p_file_path), '') is not null and (split_part(p_file_path, '/', 1) <> t.id::text or split_part(p_file_path, '/', 2) <> p_round::text
       or not exists (select 1 from storage.objects where bucket_id = 'submissions' and name = p_file_path)) then
@@ -54,17 +54,11 @@ begin
 end $$;
 
 -- Assigning ---------------------------------------------------------------------------------------
-create function private.shares_college(p_team uuid, p_evaluator uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.team_members where team_id = p_team and private.college_of(user_id) = private.college_of(p_evaluator))
-$$;
-
+-- Everyone is from the same campus, so evaluators step aside themselves from teams they know (declare_conflict).
 create function private.can_judge(p_team uuid, p_evaluator uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.user_roles where user_id = p_evaluator and role = 'evaluator')
-    and private.college_of(p_evaluator) is not null            -- without a college we cannot rule out a conflict
-    and not exists (select 1 from public.team_members where user_id = p_evaluator and team_id = p_team)
-    and not private.shares_college(p_team, p_evaluator)
+    and not exists (select 1 from public.teams where id = p_team and leader_id = p_evaluator)
 $$;
 
 -- Gives every submitted team enough evaluators, always picking whoever has the fewest teams.
@@ -99,7 +93,7 @@ create function private.assign_one(p_round int, p_team uuid, p_evaluator uuid) r
 language plpgsql security definer set search_path = '' as $$
 begin
   perform private.require_admin();
-  if not private.can_judge(p_team, p_evaluator) then raise exception 'This person cannot judge this team: same college, no profile, or not an evaluator.'; end if;
+  if not private.can_judge(p_team, p_evaluator) then raise exception 'This person cannot judge this team.'; end if;
   insert into public.assignments (round_id, team_id, evaluator_id) values (p_round, p_team, p_evaluator);
   perform private.log('assign evaluator', p_team::text, jsonb_build_object('round', p_round, 'evaluator', p_evaluator));
 exception when unique_violation then raise exception 'They already have this team.';
@@ -117,11 +111,11 @@ begin
 end $$;
 
 -- Evaluating --------------------------------------------------------------------------------------
--- Team number and work only: no names, no college, no team name.
+-- Team number and work only: no names, no team name.
 create function private.my_assignments() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
-    'assignment_id', a.id, 'round_id', a.round_id, 'team_number', t.number, 'problem_code', t.problem_code,
+    'assignment_id', a.id, 'round_id', a.round_id, 'team_number', t.number, 'problem_code', t.problem_code, 'abstract', t.abstract,
     'title', b.title, 'summary', b.summary, 'repo_url', b.repo_url, 'video_url', b.video_url, 'file_path', b.file_path,
     'conflict_reason', a.conflict_reason, 'open', private.judging_open(a.team_id, a.round_id),
     'comment_for_team', r.comment_for_team, 'private_note', r.private_note, 'submitted_at', r.submitted_at,
@@ -265,8 +259,8 @@ begin
     raise exception 'Some reviews are not finished yet.';
   end if;
   update public.rounds set results_published_at = now() where id = p_round;
-  insert into public.email_queue (user_id, kind, details)
-    select m.user_id, 'results_out', jsonb_build_object('round', r.name) from public.results x join public.team_members m on m.team_id = x.team_id
+  insert into public.email_queue (team_id, email, kind, details)
+    select t.id, t.contact_email, 'results_out', jsonb_build_object('round', r.name) from public.results x join public.teams t on t.id = x.team_id
       join public.rounds r on r.id = x.round_id where x.round_id = p_round;
   perform private.log('publish results', p_round::text, jsonb_build_object('anyway', p_anyway));
 end $$;

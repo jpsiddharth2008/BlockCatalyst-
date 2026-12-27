@@ -12,31 +12,18 @@ create schema private;
 revoke all on schema private from public;
 
 create type public.app_role as enum ('admin', 'evaluator', 'volunteer');   -- no role = participant
-create type public.team_status as enum ('forming', 'confirmed', 'waitlisted', 'cancelled');
+create type public.team_status as enum ('confirmed', 'waitlisted', 'cancelled');
 
 -- People ---------------------------------------------------------------------------------------
-create table public.colleges (
-  id bigint generated always as identity primary key,
-  name text not null check (char_length(btrim(name)) between 2 and 160),
-  state text,
-  is_active boolean not null default true
-);
-create unique index colleges_name_key on public.colleges (lower(btrim(name)));
-
+-- Everyone with an account: one contact person per team, plus evaluators, volunteers and admins.
 create table public.profiles (
   user_id uuid primary key references auth.users on delete cascade,
   full_name text not null check (char_length(btrim(full_name)) between 2 and 100),
   phone text not null check (phone ~ '^\+?[0-9 -]{8,18}$'),
-  college_id bigint references public.colleges,
-  college_other text check (char_length(btrim(college_other)) between 2 and 160),
-  course text not null check (char_length(btrim(course)) between 2 and 100),
-  study_year smallint not null check (study_year between 1 and 10),
   consent_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  check ((college_id is null) <> (college_other is null))   -- one from the list, or typed under "Other"
+  updated_at timestamptz not null default now()
 );
-create index on public.profiles (college_id);
 
 create table public.user_roles (
   user_id uuid not null references auth.users on delete cascade,
@@ -50,20 +37,19 @@ create table public.user_roles (
 create table public.event_settings (
   id boolean primary key default true check (id),            -- only one row can exist
   starts_at timestamptz,
+  ends_at timestamptz,
   venue text,
   registration_opens_at timestamptz,
   registration_closes_at timestamptz,
-  team_min smallint check (team_min >= 1),
-  team_max smallint check (team_max <= 20),
-  allow_mixed_colleges boolean,
+  team_size smallint not null default 4 check (team_size between 1 and 10),
   max_teams integer check (max_teams > 0),                   -- empty = no limit
   evaluators_per_team smallint not null default 2 check (evaluators_per_team between 1 and 10),
   disagreement_points numeric not null default 20 check (disagreement_points > 0),  -- out of 100
   updated_at timestamptz not null default now(),
-  check (team_min <= team_max),
+  check (starts_at < ends_at),
   check (registration_opens_at < registration_closes_at)
 );
-insert into public.event_settings default values;
+insert into public.event_settings (starts_at, ends_at, venue) values ('2027-02-12 16:00+05:30', '2027-02-13 16:00+05:30', 'AB3, first floor');
 
 create table public.tracks (
   id smallint primary key,
@@ -104,40 +90,40 @@ create table public.teams (
   id uuid primary key default gen_random_uuid(),
   number integer generated always as identity unique,        -- all an evaluator sees
   name text not null check (char_length(btrim(name)) between 2 and 40),
-  leader_id uuid references auth.users on delete set null,
-  problem_code text references public.problems,
-  status public.team_status not null default 'forming',
-  confirmed_at timestamptz,
-  created_at timestamptz not null default now()
+  leader_id uuid references auth.users on delete set null,   -- the account that manages the team; empty until they sign up, if an admin added it
+  contact_email text not null check (contact_email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  contact_phone text check (contact_phone ~ '^\+?[0-9 -]{8,18}$'),
+  problem_code text not null references public.problems,
+  abstract text not null check (char_length(btrim(abstract)) between 50 and 3000),
+  status public.team_status not null default 'confirmed',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 create unique index teams_name_key on public.teams (lower(btrim(name))) where status <> 'cancelled';
-create index on public.teams (leader_id);
+create unique index teams_leader_key on public.teams (leader_id) where status <> 'cancelled';           -- one team per account
+create unique index teams_email_key on public.teams (lower(contact_email)) where status <> 'cancelled';
 create index on public.teams (problem_code);
 
+-- The people in a team. They need no account: whoever registers the team fills these in.
 create table public.team_members (
-  user_id uuid primary key references auth.users on delete cascade,   -- so nobody can be in two teams
+  id uuid primary key default gen_random_uuid(),
   team_id uuid not null references public.teams on delete cascade,
-  joined_at timestamptz not null default clock_timestamp()
+  position smallint not null check (position >= 1),
+  full_name text not null check (char_length(btrim(full_name)) between 2 and 100),
+  roll_number text not null check (roll_number ~ '^[A-Z0-9./-]{4,30}$'),   -- stored in capitals, without spaces
+  department text not null check (char_length(btrim(department)) between 2 and 100),
+  study_year smallint not null check (study_year between 1 and 6),
+  checked_in_at timestamptz,
+  checked_in_by uuid,
+  unique (team_id, position)
 );
-create index on public.team_members (team_id);
+create index on public.team_members (roll_number);
 
-create table public.tickets (
-  user_id uuid primary key references public.team_members on delete cascade,  -- goes when the member leaves
-  team_id uuid not null references public.teams on delete cascade,
+create table public.tickets (                                -- one per confirmed team
+  team_id uuid primary key references public.teams on delete cascade,
   token text not null unique default encode(extensions.gen_random_bytes(16), 'hex'),
   issued_at timestamptz not null default now()
 );
-create index on public.tickets (team_id);
-
-create table private.team_invites (
-  team_id uuid primary key references public.teams on delete cascade,
-  code text not null unique
-);
-create table private.invite_attempts (
-  user_id uuid not null references auth.users on delete cascade,
-  tried_at timestamptz not null default now()
-);
-create index on private.invite_attempts (user_id, tried_at);
 
 -- Work -----------------------------------------------------------------------------------------
 create table public.rounds (
@@ -171,7 +157,7 @@ create index on public.submissions (round_id);
 create table public.deadline_exceptions (
   id bigint generated always as identity primary key,
   team_id uuid not null references public.teams on delete cascade,
-  round_id smallint references public.rounds,                -- empty = changing members
+  round_id smallint references public.rounds,                -- empty = changing the team's details
   until timestamptz not null,
   reason text not null check (char_length(btrim(reason)) >= 3),
   created_at timestamptz not null default now()
@@ -233,15 +219,10 @@ create table public.results (
 create index on public.results (team_id);
 
 -- Running it ----------------------------------------------------------------------------------
-create table public.checkins (
-  user_id uuid primary key references auth.users on delete cascade,
-  checked_in_at timestamptz not null default now(),
-  checked_in_by uuid
-);
-
 create table public.email_queue (
   id bigint generated always as identity primary key,
-  user_id uuid not null references auth.users on delete cascade,
+  team_id uuid not null references public.teams on delete cascade,
+  email text not null,
   kind text not null,
   details jsonb not null default '{}',
   created_at timestamptz not null default now(),

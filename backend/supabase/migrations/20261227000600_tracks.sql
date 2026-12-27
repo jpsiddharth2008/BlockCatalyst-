@@ -29,4 +29,3 @@ insert into public.problems (code, track_id, title, sort) values
   ('BRIG26-A0H-PS19', 6, 'Secure Blockchain-Based IoT Device Coordination Framework', 3),
   ('BRIG26-A0H-PS20', 6, 'Verifiable Digital Public Infrastructure for Multi-Agency Services', 4);
 
-insert into public.colleges (name, state) values ('Amrita Vishwa Vidyapeetham', null);

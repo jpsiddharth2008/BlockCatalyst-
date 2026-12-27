@@ -1,16 +1,14 @@
 // Everything that can change lives here. Edit, save, republish.
 // This file is public: anyone can read it, so add nothing that must stay secret.
 const CONFIG = {
-  start: null,        // countdown, with time zone, e.g. '2027-03-12T09:00:00+05:30'
-  venue: null,        // e.g. 'Name of the hall, campus'
-  format: null,       // 'In person' or 'Online'
-  duration: null,     // e.g. '36 hours'
-  eligibility: null,  // who can join, e.g. 'Any college student'
-  otherColleges: null,// can other colleges join, e.g. 'Yes'
+  start: '2027-02-12T16:00:00+05:30',   // also runs the countdown
+  end: '2027-02-13T16:00:00+05:30',
+  venue: 'AB3, first floor',
+  format: 'In person',
+  duration: '24 hours',
+  eligibility: 'UG and PG students of Amrita, Coimbatore',
   entryFee: null,     // e.g. 'Free'
-  teamSize: null,     // e.g. '2 to 4 people'
-  joinAlone: null,    // e.g. 'Yes, we help you find a team'
-  mixedTeams: null,   // can one team mix colleges, e.g. 'Yes'
+  teamSize: '4 members',
   submit: null,       // e.g. 'Code, a short report and a demo video'
   judging: null,      // what judges look for
   judges: null,       // who the judges are
@@ -31,7 +29,7 @@ const CONFIG = {
   timeline: [
     { name: 'Registration opens', date: null },
     { name: 'Registration closes', date: null, closes: true },   // also shown on the last block
-    { name: 'Hackathon begins', date: null },
+    { name: 'Hackathon', date: '12 and 13 February 2027' },
     { name: 'Winners announced', date: null }
   ],
 
@@ -75,4 +73,20 @@ const CONFIG = {
     { name: null, color: '#8fc3cf', dark: true, problems: [] },   // track 7, to be announced
     { name: null, color: '#6f9a63', dark: true, problems: [] }    // track 8, to be announced
   ]
+};
+
+/* The dates in words, always in Indian time: "12 and 13 February 2027" and "4 pm on 12 Feb to 4 pm on 13 Feb". */
+CONFIG.days = () => {
+  if (!CONFIG.start) return null;
+  const say = (d, o) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', ...o });
+  const last = say(CONFIG.end || CONFIG.start, { dateStyle: 'long' }), first = say(CONFIG.start, { dateStyle: 'long' });
+  if (first === last) return first;
+  const month = { month: 'long', year: 'numeric' };
+  return `${say(CONFIG.start, month) === say(CONFIG.end, month) ? say(CONFIG.start, { day: 'numeric' }) : first} and ${last}`;
+};
+CONFIG.hours = () => {
+  if (!CONFIG.start || !CONFIG.end) return null;
+  const say = d => { const t = new Date(d), z = { timeZone: 'Asia/Kolkata' };
+    return `${t.toLocaleTimeString('en-GB', { ...z, hour: 'numeric', minute: '2-digit', hour12: true }).replace(':00', '')} on ${t.toLocaleDateString('en-GB', { ...z, day: 'numeric', month: 'short' })}`; };
+  return `${say(CONFIG.start)} to ${say(CONFIG.end)}`;
 };

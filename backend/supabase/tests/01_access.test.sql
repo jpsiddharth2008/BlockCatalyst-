@@ -1,19 +1,18 @@
 begin;
 \ir helpers.psql
 select no_plan();
-select tests.person('Asha'), tests.person('Bala', 'College B'), tests.person('Eva', 'College E', 'evaluator'), tests.person('Vik', 'College V', 'volunteer'), tests.person('Root', 'College R', 'admin');
-update public.event_settings set registration_opens_at = now() - interval '1 day', team_min = 1, team_max = 3, allow_mixed_colleges = true;
+select tests.person('Asha'), tests.person('Bala'), tests.person('Eva', 'evaluator'), tests.person('Vik', 'volunteer'), tests.person('Root', 'admin');
+update public.event_settings set registration_opens_at = now() - interval '1 day';
 insert into public.rounds (name) values ('Round 1');
 insert into public.criteria (round_id, name, max_score) select id, 'Idea', 10 from public.rounds;
 insert into public.announcements (title, body, audience, published_at) values ('Pub', 'x', 'public', now()), ('Part', 'x', 'participants', now()), ('Eval', 'x', 'evaluators', now()), ('Draft', 'x', 'public', null);
-select tests.login('Asha'); select public.create_team('Alpha'); select public.choose_problem('BRIG26-A0H-PS01'); select public.confirm_team(); reset role;
-select tests.login('Bala'); select public.create_team('Beta'); reset role;
+select tests.login('Asha'); select tests.register('Alpha'); reset role;
+select tests.login('Bala'); select tests.register('Beta'); reset role;
 insert into public.submissions (team_id, round_id, title, summary) select tests.team('Asha'), id, 'Work', 'A long enough summary' from public.rounds;
 insert into public.assignments (round_id, team_id, evaluator_id) select id, tests.team('Asha'), tests.id('Eva') from public.rounds;
 insert into public.reviews (assignment_id, private_note) select id, 'secret' from public.assignments;
 insert into public.scores select a.id, c.id, 5 from public.assignments a, public.criteria c;
 insert into public.results (round_id, team_id, score, place) select id, tests.team('Asha'), 50, 1 from public.rounds;
-insert into public.checkins (user_id) values (tests.id('Asha'));
 insert into public.deadline_exceptions (team_id, until, reason) values (tests.team('Asha'), now(), 'test');
 
 select is((select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity), 0, 'every table has row level security');
@@ -37,13 +36,13 @@ select tests.login('Root'); insert into seen select 'admin no code', t, tests.ro
 select tests.login('Root', 'aal2'); insert into seen select 'admin', t, tests.rows(format('select 1 from public.%I', t)) from all_tables; reset role;
 
 select results_eq($$select tbl from seen where who = 'visitor' and n >= 0 order by 1$$,
-  $$values ('announcements'), ('colleges'), ('criteria'), ('event_settings'), ('problems'), ('rounds'), ('site_content'), ('tracks')$$, 'visitors reach only the event details');
+  $$values ('announcements'), ('criteria'), ('event_settings'), ('problems'), ('rounds'), ('site_content'), ('tracks')$$, 'visitors reach only the event details');
 select is((select n from seen where who = 'visitor' and tbl = 'announcements'), 1, 'visitors see only published public announcements');
-create temp table open_tables as select unnest(array['announcements','colleges','criteria','event_settings','problems','rounds','site_content','tracks']) as t;
+create temp table open_tables as select unnest(array['announcements','criteria','event_settings','problems','rounds','site_content','tracks']) as t;
 select results_eq($$select tbl || ' ' || n from seen where who = 'other' and n > 0 and tbl not in (select t from open_tables) order by 1$$,
-  $$values ('profiles 1'), ('team_members 1'), ('teams 1')$$, 'a participant sees only their own rows');
+  $$values ('profiles 1'), ('team_members 4'), ('teams 1'), ('tickets 1')$$, 'a participant sees only their own rows');
 select results_eq($$select tbl || ' ' || n from seen where who = 'member' and n > 0 and tbl not in (select t from open_tables) order by 1$$,
-  $$values ('checkins 1'), ('deadline_exceptions 1'), ('profiles 1'), ('submissions 1'), ('team_members 1'), ('teams 1'), ('tickets 1')$$, 'a member sees own team work but no scores or results');
+  $$values ('deadline_exceptions 1'), ('profiles 1'), ('submissions 1'), ('team_members 4'), ('teams 1'), ('tickets 1')$$, 'a member sees own team work but no scores or results');
 select results_eq($$select tbl || ' ' || n from seen where who = 'evaluator' and n > 0 and tbl not in (select t from open_tables) order by 1$$,
   $$values ('assignments 1'), ('profiles 1'), ('reviews 1'), ('scores 1'), ('user_roles 1')$$, 'an evaluator sees no teams, names or tickets');
 select results_eq($$select tbl || ' ' || n from seen where who = 'volunteer' and n > 0 and tbl not in (select t from open_tables) order by 1$$,
@@ -69,7 +68,7 @@ select is((select count(*)::int from all_tables where has_table_privilege('authe
 select tests.login('Asha');
 select throws_ok($$insert into public.user_roles (user_id, role) values (tests.id('Asha'), 'admin')$$, '42501', null, 'nobody can make themselves an admin');
 select throws_ok($$insert into public.tracks (id, name, color) values (9, 'x', '#000000')$$, '42501', null, 'participants cannot add tracks');
-select throws_ok($$select * from private.team_invites$$, '42501', null, 'invite codes cannot be listed');
+select throws_ok($$update public.team_members set checked_in_at = now()$$, '42501', null, 'nobody can check themselves in');
 select throws_like($$select public.set_role(tests.id('Asha'), 'admin', true)$$, 'Only an admin%', 'set_role refuses participants');
 select throws_like($$select public.find_people('')$$, 'Only an admin%', 'find_people refuses participants');
 select throws_like($$select public.publish_results(1)$$, 'Only an admin%', 'publish_results refuses participants');

@@ -16,5 +16,11 @@ h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.05}
 .ticket-btn::before{content:"";position:absolute;left:14px;top:6px;bottom:6px;border-left:3px dashed var(--cream)}
 .ticket-btn:hover{transform:translate(-2px,-3px) rotate(-1.5deg);box-shadow:8px 9px 0 var(--ink)}
 .ticket-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+footer{background:var(--ink);color:var(--cream);padding:28px 18px 24px;text-align:center;font-size:16px}
+.hosts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px clamp(16px,2.6vw,34px);max-width:1040px;margin:0 auto;padding:14px 22px;background:#fff;border-radius:10px}
+.hosts img{width:auto;height:58px;max-width:100%}
+footer nav{display:flex;justify-content:center;gap:4px 24px;margin:16px 0 8px}
+footer nav a{font-weight:700;padding:10px 0;border:0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){.hosts{gap:14px 22px}.hosts img{height:48px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
