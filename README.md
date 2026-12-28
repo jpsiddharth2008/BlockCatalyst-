@@ -6,7 +6,7 @@ The website for the BlockCatalyst blockchain hackathon, organised by the Blockch
 |---|---|
 | `site-train/` | The website. Plain HTML, CSS and JavaScript, no build step |
 | `backend/` | Accounts, teams, submissions and evaluation, on Supabase. Runs on your own computer for now |
-| `demo/` | Sample admin, judge, check-in and results pages with made-up data. Double-click to open. Not part of the live site |
+| `demo/` | Sample admin, judge, check-in and results pages with made-up data. Double-click `START-HERE.html` to open. Not part of the live site |
 | `references/` | Design notes |
 | `CLAUDE.md` | Design decisions already made. Read it before changing the look |
 
