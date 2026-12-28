@@ -15,6 +15,8 @@ The website for the BlockCatalyst blockchain hackathon, organised by the Blockch
     python -m http.server 8000
 Then open http://localhost:8000. Dates, prizes, tracks and other details are in `site-train/config.js` until the backend is online, then on the admin pages; see `site-train/README.md`.
 
+After changing any file in `site-train/`, run `python stamp.py` before saving your work. Without it, visitors can get your new page with their browser's old styles.
+
 ## Work on it together
 1. Get the latest: `git pull`
 2. Make a branch: `git switch -c your-change`

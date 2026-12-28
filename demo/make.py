@@ -3,6 +3,7 @@ import pathlib, re
 here = pathlib.Path(__file__).parent; site = here.parent / 'site-train'
 for page in ['admin', 'score', 'checkin', 'submit']:
     s = (site / f'{page}.html').read_text(encoding='utf-8')
+    s = re.sub(r'\?v=\w+', '', s)   # sample pages are opened from disk
     s = re.sub(r'<script src="(live|account|assets/vendor/supabase)\.js"[^>]*></script>\n?', '', s)
     s = re.sub(rf'<script src="{page}\.js"></script>\n?', '', s)
     s = s.replace('<script src="staff.js"></script>', f'<script src="demo.js"></script>\n<script src="staff.js"></script>\n<script src="{page}.js"></script>')
