@@ -2,16 +2,20 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const say = n => words[n] || String(n);
-const { tracks } = CONFIG;
-const open = tracks.filter(t => t.name), waiting = tracks.length - open.length;
-const problemCount = open.reduce((n, t) => n + t.problems.length, 0);
+let tracks, open, waiting, problemCount, BLOCKS, cars = [], ticking;   // set by details() below
 
 /* ---------- the train: seven blocks, each chained to the one in front ----------
    Labels come from CONFIG.blocks and details from the other CONFIG fields. null shows "To be announced". */
 const hero = document.querySelector('.hero'), screenEl = hero.querySelector('.screen'), rake = $('rake'), card = $('card');
+const codeOf = text => { let h = 0x811c9dc5; for (const c of text) h = Math.imul(h ^ c.codePointAt(0), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6); };
+/* works out everything from CONFIG. Runs again if the server has newer details. */
+function details() {
+({ tracks } = CONFIG);
+open = tracks.filter(t => t.name); waiting = tracks.length - open.length;
+problemCount = open.reduce((n, t) => n + t.problems.length, 0);
 const prizeText = CONFIG.prizes.filter(p => p.value).map(p => `${p.place}: ${p.value}`).join(', ');
 const closing = (CONFIG.timeline.find(s => s.closes) || {}).date;
-const BLOCKS = [
+BLOCKS = [
   { color: '#1f6f6a', rows: [['Date', CONFIG.days()], ['Time', CONFIG.hours()], ['Venue', CONFIG.venue], ['Format', CONFIG.format], ['Length', CONFIG.duration]] },
   { color: '#eab03c', dark: true, rows: [['Open to', CONFIG.eligibility], ['Entry fee', CONFIG.entryFee]] },
   { color: '#2f5f95', rows: [['Team size', CONFIG.teamSize], ['To register', 'Name, roll number, department and year of every member, a problem statement and your idea abstract']] },
@@ -22,7 +26,6 @@ const BLOCKS = [
 ];
 /* A short code worked out from the block's text and the code in front, so editing one block changes
    every code after it. It shows the idea of a chain; it is not a security feature. */
-const codeOf = text => { let h = 0x811c9dc5; for (const c of text) h = Math.imul(h ^ c.codePointAt(0), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6); };
 BLOCKS.forEach((b, i) => {
   b.no = String(i).padStart(2, '0');
   b.label = CONFIG.blocks[i];
@@ -30,14 +33,19 @@ BLOCKS.forEach((b, i) => {
   b.code = codeOf(JSON.stringify([b.prev, b.no, b.label, b.steps, b.rows]));
   b.ink = `--c:${b.color};--on:${b.dark ? '#16233f' : '#fdf3dc'}`;
 });
+}
 
 const wheel = x => `<g class="wheel"><circle cx="${x}" cy="200" r="24" fill="#2b3b5f"/><path d="M${x - 22} 200h44M${x} 178v44" stroke="#fdf3dc" stroke-width="3"/><circle cx="${x}" cy="200" r="7" fill="#eab03c"/></g>`;
 rake.querySelector('.engine > g').insertAdjacentHTML('beforeend', [90, 165, 245].map(wheel).join(''));
 const bogie = `<svg class="bogie" viewBox="0 174 108 52" aria-hidden="true"><g stroke="#16233f" stroke-width="4">${wheel(27)}${wheel(81)}</g></svg>`;
-rake.insertAdjacentHTML('beforeend', BLOCKS.map((b, i) => `<button type="button" class="car${b.ticket ? ' last' : ''}" style="${b.ink};--i:${i}" aria-haspopup="dialog">
+function drawTrain() {
+  cars.forEach(c => c.remove());
+  rake.insertAdjacentHTML('beforeend', BLOCKS.map((b, i) => `<button type="button" class="car${b.ticket ? ' last' : ''}" style="${b.ink};--i:${i}" aria-haspopup="dialog">
   ${bogie}${bogie}<span class="roof"></span><span class="hull"><span class="door"><span class="no">Block ${b.no}</span><b>${esc(b.label)}</b>
   <span class="fact">${esc(b.fact || `${b.rows[0][0]}: ${b.rows[0][1] || 'to be announced'}`)}</span></span></span><span class="plus" aria-hidden="true">+</span></button>`).join(''));
-const cars = [...rake.querySelectorAll('.car')];
+  cars = [...rake.querySelectorAll('.car')];
+}
+details(); drawTrain();
 
 /* ---------- scroll: the page scrolls as normal, the train follows ---------- */
 const train = hero.querySelector('.train'), scene = hero.querySelector('.scene'), topBox = hero.querySelector('.top'), more = hero.querySelector('.more');
@@ -148,10 +156,8 @@ function placeCard() {
   card.style.left = `${left}px`;
   card.style.top = `${Math.max(14, r.top - drop - card.offsetHeight)}px`;
 }
-cars.forEach((c, i) => {
-  c.onclick = () => openBlock(i);
-  c.onfocus = () => { if (m && c.matches(':focus-visible')) rollTo(i); };   // tabbing brings a block into view
-});
+rake.addEventListener('click', e => { const i = cars.indexOf(e.target.closest('.car')); if (i >= 0) openBlock(i); });
+rake.addEventListener('focusin', e => { const i = cars.indexOf(e.target.closest('.car')); if (i >= 0 && m && cars[i].matches(':focus-visible')) rollTo(i); });   // tabbing brings a block into view
 card.onclick = e => {
   if (e.target === card || e.target.closest('[data-close]')) return card.close();
   const go = e.target.closest('[data-go]');
@@ -159,6 +165,7 @@ card.onclick = e => {
 };
 card.onclose = () => { const c = cars[shown]; shown = -1; c.classList.remove('open'); if (inView(cars.indexOf(c))) c.focus({ preventScroll: true }); };
 
+function drawPage() {
 /* departure board: spells out "to be announced" until there is a date, then counts down */
 if (!CONFIG.start) {
   $('board').innerHTML = `<p aria-hidden="true">Departure</p><div class="flaps" aria-hidden="true">${['TO', 'BE', 'ANNOUNCED'].map(w =>
@@ -175,7 +182,7 @@ if (!CONFIG.start) {
       if (el.textContent !== txt) { el.textContent = txt; el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); }
     });
   };
-  tick(); setInterval(tick, 1000);
+  clearInterval(ticking); tick(); ticking = setInterval(tick, 1000);
 }
 
 /* telegram */
@@ -206,16 +213,8 @@ $('yard').innerHTML = tracks.map((t, i) => {
   if (!t.name) return `<div class="trk shut" ${style}><span class="num" aria-hidden="true">${i + 1}</span><div class="what"><h3>Track ${i + 1}: line under construction</h3><p>To be announced</p></div><div class="barrier" aria-hidden="true"></div></div>`;
   return `<details class="trk" id="track-${i + 1}" ${style}><summary><span class="num" aria-hidden="true">${i + 1}</span>
     <div class="what"><h3><span class="sr">Track ${i + 1}: </span>${esc(t.name)}</h3><p>${t.problems.length} problem statement${t.problems.length === 1 ? '' : 's'}. <u><span class="show">See them</span><span class="hide">Close</span></u></p></div>${yardTrain(t)}</summary>
-    <ul class="cargo">${t.problems.map(([code, title]) => `<li><code>${esc(code)}</code><strong>${esc(title)}</strong><a href="register.html?problem=${encodeURIComponent(code)}" aria-label="Choose ${esc(code)}">Choose this problem</a></li>`).join('')}</ul></details>`;
+    <ul class="cargo">${t.problems.map(([code, title, about]) => `<li><code>${esc(code)}</code><div><strong>${esc(title)}</strong>${about ? `<p>${esc(about)}</p>` : ''}</div><a href="register.html?problem=${encodeURIComponent(code)}" aria-label="Choose ${esc(code)}">Choose this problem</a></li>`).join('')}</ul></details>`;
 }).join('');
-
-/* links such as index.html#track-3 open that track */
-const openFromLink = () => {
-  const el = /^#track-\d+$/.test(location.hash) && document.querySelector(location.hash);
-  if (el) { el.open = true; el.scrollIntoView(); }
-};
-addEventListener('hashchange', openFromLink);
-if (document.readyState === 'complete') openFromLink(); else addEventListener('load', openFromLink);
 
 /* timeline */
 $('stops').style.setProperty('--n', CONFIG.timeline.length);
@@ -244,6 +243,25 @@ $('questions').innerHTML = [
   ['How big can a team be?', esc(CONFIG.teamSize || TBA)],
   ['What are the rules?', CONFIG.rulesUrl ? `<a href="${esc(CONFIG.rulesUrl)}">Read the rules</a>` : TBA]
 ].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+}
+drawPage();
+
+/* links such as index.html#track-3 open that track */
+const openFromLink = () => {
+  const el = /^#track-\d+$/.test(location.hash) && document.querySelector(location.hash);
+  if (el) { el.open = true; el.scrollIntoView(); }
+};
+addEventListener('hashchange', openFromLink);
+if (document.readyState === 'complete') openFromLink(); else addEventListener('load', openFromLink);
+
+/* the server knows something newer: draw it again, keeping what the visitor has open */
+addEventListener('details', () => {
+  const was = [...document.querySelectorAll('main details')].map(d => d.open), at = card.open ? shown : -1;
+  details(); drawTrain(); drawPage();
+  document.querySelectorAll('main details').forEach((d, i) => { d.open = Boolean(was[i]); });
+  measure(); if (at >= 0) openBlock(at);
+});
 
 /* the page is complete: work out the train's journey, and again once the fonts settle the heights */
 measure();

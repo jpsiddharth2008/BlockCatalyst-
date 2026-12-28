@@ -47,96 +47,98 @@ document.querySelectorAll('.peek').forEach(b => b.onclick = () => {
   b.setAttribute('aria-pressed', show);
 });
 
-/* plain messages next to the field that needs attention */
-const problemWith = el => {
-  if (el.type === 'checkbox') return el.required && !el.checked ? 'Tick this to carry on.' : '';
-  if (el.validity.valueMissing || (el.required && !el.value.trim())) return el.tagName === 'SELECT' ? 'Choose one.' : 'Fill this in.';
-  if (el.validity.typeMismatch) return 'Enter an email like name@college.edu.';
-  if (el.validity.patternMismatch) return el.dataset.hint;
-  if (el.validity.tooShort || (el.minLength > 0 && el.value.trim().length < el.minLength)) return `Use ${el.minLength} characters or more.`;
-  return '';
-};
-function mark(el) {
-  const msg = problemWith(el), field = el.closest('.field');
-  let note = field.querySelector('.error');
-  if (!msg) { note?.remove(); el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); return true; }
-  if (!note) { note = document.createElement('span'); note.className = 'error'; note.id = el.id + '-error'; field.append(note); }
-  note.textContent = msg;
-  el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', note.id);
-  return false;
-}
+/* the messages beside each box come from forms.js */
 function check(form) {
   const bad = [...form.querySelectorAll('.field input,.field select,.field textarea')].filter(el => !el.closest('[hidden]') && !mark(el));
   bad[0]?.focus();
   return !bad.length;
 }
-document.querySelectorAll('form').forEach(f => f.addEventListener('input', e => { if (e.target.matches('[aria-invalid]')) mark(e.target); }));
 
 /* one action at a time, with its message under the form */
 const say = (text, good) => { $('result').textContent = text; $('result').classList.toggle('bad', Boolean(text) && !good); };
+const loaded = () => { if ($('loading')) $('loading').hidden = true; };
 let working = false;
 async function act(task) {
   if (working) return;
   working = true; say(''); document.body.setAttribute('aria-busy', 'true');
-  try { await task(); } catch (e) { say(e.message); }
-  finally { working = false; document.body.removeAttribute('aria-busy'); }
+  const calm = busy();
+  try { await task(); } catch (e) { loaded(); say(e.message); }
+  finally { working = false; calm(); document.body.removeAttribute('aria-busy'); }
 }
 const onSubmit = (form, task) => form.addEventListener('submit', e => { e.preventDefault(); if (check(form)) act(task); });
 
-/* withdrawing needs a second tap */
-function twice(button, question, task) {
-  const label = button.textContent; let timer;
-  const calm = () => { clearTimeout(timer); button.textContent = label; button.classList.remove('sure'); };
-  button.onclick = () => {
-    if (button.classList.contains('sure')) { calm(); act(task); return; }
-    button.classList.add('sure'); button.textContent = question; timer = setTimeout(calm, 4000);
-  };
-}
-
 const saved = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const go = url => location.replace(url);
-if ($('logout')) $('logout').onclick = () => act(async () => { await ACCOUNT.logOut(); go('login.html'); });
-function showLogout() { $('logout').hidden = false; if ($('swap')) $('swap').hidden = true; }
+if ($('logout')) $('logout').onclick = () => act(async () => { await ACCOUNT.logOut(); try { sessionStorage.removeItem(KEY); } catch {} go('login.html'); });
+function showLogout() { $('logout').hidden = false; $('login-link').hidden = true; }
 if ($('google') && ACCOUNT.google) { $('google').hidden = false; $('google').onclick = () => act(() => ACCOUNT.withGoogle(page === 'register' ? 'register.html' + location.search : 'ticket.html')); }
 
 if (page === 'register') {
-  const STEPS = ['account', 'you', 'crew', 'idea'], problem = $('problem');
+  const STEPS = ['account', 'you', 'crew', 'idea', 'check'], problem = $('problem');
   const query = new URLSearchParams(location.search), asked = query.get('problem'), wanted = trackOf(asked) ? asked : '', editing = query.has('edit');
   const next = 'register.html' + (wanted ? '?problem=' + encodeURIComponent(wanted) : '');   // where the email link returns to
-  let email = '', staff = false, size = parseInt(CONFIG.teamSize, 10) || 4;
+  let email = '', staff = false, reviewing = false, size = parseInt(CONFIG.teamSize, 10) || 4;
 
   const show = (step, focus) => {
+    loaded();
+    if (step === 'check') { reviewing = true; drawSummary(); }
     [...STEPS, 'sent'].forEach(id => $(id).hidden = id !== step);
     const now = step === 'sent' ? 0 : STEPS.indexOf(step);
     [...$('stops').children].forEach((li, i) => { li.className = i < now ? 'done' : ''; i === now ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
-    if (focus) { document.querySelector('.ticket').scrollIntoView(); (step === 'sent' ? $('sent').querySelector('.step') : $(step).querySelector('input,select')).focus({ preventScroll: true }); }
+    if (focus) { document.querySelector('.ticket').scrollIntoView(); ($(step).querySelector('.step') || $(step).querySelector('input,select')).focus({ preventScroll: true }); }
   };
 
   /* one set of boxes for each member */
   function drawPeople() {
     $('people').innerHTML = Array.from({ length: size }, (_, i) => `<fieldset class="person"><legend>Member ${i + 1}</legend><div class="grid">
-      <p class="field"><label for="m${i}-name">Full name</label><input id="m${i}-name" autocomplete="off" minlength="2" maxlength="100" required></p>
+      <p class="field"><label for="m${i}-name">Full name</label><input id="m${i}-name" autocomplete="off" minlength="2" maxlength="100" data-letters="name" required></p>
       <p class="field"><label for="m${i}-roll">Roll number</label><input id="m${i}-roll" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" pattern="[A-Za-z0-9.\\/ \\-]{4,30}" data-hint="Use letters, digits and dots only." required></p>
-      <p class="field"><label for="m${i}-dept">Department</label><input id="m${i}-dept" autocomplete="off" minlength="2" maxlength="100" required></p>
-      <p class="field"><label for="m${i}-year">Year</label><select id="m${i}-year" required><option value="">Choose a year</option>${[1, 2, 3, 4, 5, 6].map(y => `<option>${y}</option>`).join('')}</select></p></div></fieldset>`).join('');
+      <p class="field"><label for="m${i}-dept">Department</label><input id="m${i}-dept" autocomplete="off" minlength="2" maxlength="100" data-letters="department" required></p>
+      <p class="field"><label for="m${i}-year">Year</label><select id="m${i}-year" required><option value="">Choose a year</option>${[1, 2, 3, 4, 5, 6].map(y => `<option>${y}</option>`).join('')}</select></p></div>${i === 0 && size > 1 ? '<button type="button" class="link copy" id="copy">Use this department and year for everyone</button>' : ''}</fieldset>`).join('');
+    $('size').textContent = size;
   }
   const members = () => Array.from({ length: size }, (_, i) => ({ name: $(`m${i}-name`).value.trim(), roll_number: $(`m${i}-roll`).value.trim(), department: $(`m${i}-dept`).value.trim(), year: $(`m${i}-year`).value }));
-  const read = () => ({ name: $('name').value.trim(), team: $('team').value.trim(), problem: problem.value, abstract: $('abstract').value.trim(), members: members() });
+  const read = () => ({ name: $('name').value.trim(), phone: $('phone').value.trim(), team: $('team').value.trim(), problem: problem.value, abstract: $('abstract').value.trim(), members: members() });
   const fill = d => {
-    $('name').value = d.name || $('name').value; $('team').value = d.team || ''; problem.value = d.problem || ''; $('abstract').value = d.abstract || '';
+    $('name').value = d.name || $('name').value; $('phone').value = d.phone || $('phone').value; $('team').value = d.team || ''; problem.value = d.problem || ''; $('abstract').value = d.abstract || '';
     (d.members || []).slice(0, size).forEach((m, i) => { $(`m${i}-name`).value = m.name; $(`m${i}-roll`).value = m.roll_number; $(`m${i}-dept`).value = m.department; $(`m${i}-year`).value = m.year; });
   };
   const refresh = () => {
-    document.querySelector('.ticket').classList.remove('punched'); drawStub(read());
+    document.querySelector('.ticket').classList.remove('punched'); drawStub(read()); aboutProblem();
     $('count').textContent = `${$('abstract').value.trim().length} of 3,000 characters, at least 50`;
   };
+  const chosen = () => trackOf(problem.value)?.problems.find(([code]) => code === problem.value);
+  const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more);
+  function aboutProblem() {
+    const p = chosen(); $('about-problem').hidden = !p;
+    if (p) $('about-problem').replaceChildren(make('b', p[1]), make('p', p[2] || 'The full description is to be announced.'));
+  }
+  /* everything in one place, with a way back to each part */
+  function drawSummary() {
+    const d = read(), p = chosen();
+    const part = (title, step, rows) => {
+      const box = make('section', ''), head = make('div', '', { className: 'part' }), list = make('dl', '');
+      head.append(make('h3', title), make('button', 'Change', { type: 'button', className: 'link', onclick: () => { say(''); show(step, true); } }));
+      head.lastChild.setAttribute('aria-label', `Change: ${title}`);
+      rows.forEach(([k, v]) => list.append(make('dt', k), make('dd', v || 'Missing'))); box.append(head, list); return box;
+    };
+    $('summary').replaceChildren(part('Contact person', 'you', [['Name', d.name], ['Phone', d.phone]]),
+      part(`Team ${d.team}`, 'crew', d.members.map((m, i) => [`Member ${i + 1}`, `${m.name}\n${m.roll_number}, ${m.department}, year ${m.year}`])),
+      part('Idea', 'idea', [['Problem', p && `${short(p[0])}: ${p[1]}`], ['Abstract', d.abstract]]));
+  }
   // kept in this tab only, so a reload does not lose the form. Cleared once the team is registered.
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(read())); } catch {} };
 
   drawPeople(); fillProblems(problem);
   if (CONFIG.contact) $('privacy-contact').textContent = CONFIG.contact;
   ['you', 'crew', 'idea'].forEach(id => $(id).addEventListener('input', () => { refresh(); if (!editing) keep(); }));
-  $('back').onclick = () => { say(''); show('crew', true); };
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { say(''); show(b.dataset.back, true); });
+  $('people').addEventListener('click', e => {
+    if (e.target.id !== 'copy') return;
+    const boxes = [$('m0-dept'), $('m0-year')]; if (!boxes.map(mark).every(Boolean)) return boxes.find(b => b.matches('[aria-invalid]')).focus();
+    for (let i = 1; i < size; i++) for (const k of ['dept', 'year']) { $(`m${i}-${k}`).value = $(`m0-${k}`).value; mark($(`m${i}-${k}`)); }
+    if (!editing) keep(); say(`Copied to members 2 to ${size}.`, true);
+  });
 
   onSubmit($('account'), async () => {
     if (!ACCOUNT.connected) return show('you', true);
@@ -150,20 +152,23 @@ if (page === 'register') {
   onSubmit($('you'), async () => {
     if (ACCOUNT.connected) {
       await ACCOUNT.saveProfile({ name: $('name').value, phone: $('phone').value, consent: $('consent').checked });
-      if (staff || (await ACCOUNT.home()).team) return go(await ACCOUNT.landing());   // an organiser may have added this team already
+      if (!editing && (staff || (await ACCOUNT.home()).team)) return go(await ACCOUNT.landing());   // an organiser may have added this team already
     }
     if (!$('m0-name').value) $('m0-name').value = $('name').value.trim();
-    show('crew', true); refresh();
+    show(reviewing ? 'check' : 'crew', true); refresh();
+    if (editing) say('Your name and phone are saved.', true);
   });
 
   onSubmit($('crew'), async () => {
     const rolls = members().map(m => m.roll_number.toUpperCase().replace(/\s/g, '')), twin = rolls.findIndex((r, i) => rolls.indexOf(r) !== i);
     if (twin > 0) { $(`m${twin}-roll`).focus(); throw new Error(`Members ${rolls.indexOf(rolls[twin]) + 1} and ${twin + 1} have the same roll number.`); }
-    show('idea', true);
+    show(reviewing ? 'check' : 'idea', true);
   });
 
-  onSubmit($('idea'), async () => {
-    if (ACCOUNT.connected) { await ACCOUNT.saveTeam(read()); try { sessionStorage.removeItem(KEY); } catch {} return go('ticket.html'); }
+  onSubmit($('idea'), async () => show('check', true));
+
+  onSubmit($('check'), async () => {
+    if (ACCOUNT.connected) { await ACCOUNT.saveTeam(read()); try { sessionStorage.removeItem(KEY); } catch {} return go(`ticket.html?${editing ? 'saved' : 'new'}`); }
     keep();
     document.querySelector('.ticket').classList.add('punched');
     $('result').classList.remove('bad');
@@ -179,17 +184,22 @@ if (page === 'register') {
     if (me.team_size !== size) { size = me.team_size; drawPeople(); }
     if (me.team) {
       if (!editing || !me.team.can_change) return go('ticket.html');
-      $('title').textContent = 'Change your team'; $('finish').textContent = 'Save changes';
+      $('title').textContent = 'Change your team'; $('finish').textContent = 'Save changes'; $('finish').dataset.busy = 'Saving…'; $('leave-edit').hidden = false;
+      $('check-note').textContent = 'Changes to the team and idea are kept when you press Save changes.';
       if (me.team.members.length > size) say(`A team has ${size} members now, so only the first ${size} are shown.`);
-      fill({ name: me.profile?.full_name, team: me.team.name, problem: me.team.problem_code, abstract: me.team.abstract, members: me.team.members });
-      show('crew'); refresh(); return;
+      $('consent').checked = Boolean(me.profile);
+      fill({ name: me.profile?.full_name, phone: me.profile?.phone, team: me.team.name, problem: me.team.problem_code, abstract: me.team.abstract, members: me.team.members });
+      show('check'); refresh(); return;
     }
     staff = me.roles.includes('admin') || me.roles.includes('evaluator');   // they need their details here, but no team
     if (staff && me.profile) return go(await ACCOUNT.landing());
     start(saved());
-    if (me.profile) { $('name').value = me.profile.full_name; if (!$('m0-name').value) $('m0-name').value = me.profile.full_name; }
+    if (me.profile) { $('name').value = me.profile.full_name; $('phone').value = me.profile.phone; $('consent').checked = true; if (!$('m0-name').value) $('m0-name').value = me.profile.full_name; }
     if (!staff && !me.registration_open) { $('notice').hidden = false; $('notice').textContent = 'Registration is not open right now, so a team cannot be registered.'; }
-    else if (me.cancelled) { $('notice').hidden = false; $('notice').textContent = `Your team ${me.cancelled} was cancelled. You can register again.`; }
+    else if (me.cancelled) {
+      $('notice').hidden = false; $('notice').textContent = me.can_restore ? `You withdrew your team ${me.cancelled}. ` : `Your team ${me.cancelled} was cancelled. You can register again.`;
+      if (me.can_restore) $('notice').append(make('button', 'Bring it back', { type: 'button', className: 'link', onclick: () => act(async () => { await ACCOUNT.restore(); go('ticket.html?back'); }) }));
+    }
     show(me.profile ? 'crew' : 'you'); refresh();
   });
   refresh();
@@ -231,19 +241,21 @@ if (page === 'ticket') {
   };
 
   function draw(me) {
-    const team = me.team;
+    const team = me.team; loaded(); document.querySelector('.ticket').classList.remove('waiting');
     facts({ name: me.profile?.full_name, team: `${team.name} (Team ${team.number})`, problem: team.problem_code });
     $('m-status-label').hidden = $('m-status').hidden = false;
     $('m-status').textContent = STATUS[team.status];
     $('m-go').parentElement.hidden = true; $('crew').hidden = false;
-    $('needs').textContent = team.status === 'waitlisted' ? 'Every place is taken for now. We will email you if one opens.' : 'Show this code at the check-in desk. One code covers your whole team.';
+    $('needs').textContent = team.status === 'waitlisted' ? 'Every place is taken for now. This page will show your ticket if one opens.' : 'Show this code at the check-in desk. One code covers your whole team.';
     $('members').replaceChildren(...team.members.map(m => {
       const li = document.createElement('li'), who = document.createElement('span'), what = document.createElement('small');
       who.textContent = m.name; what.textContent = `${m.roll_number}, ${m.department}, year ${m.year}${m.checked_in_at ? ', checked in' : ''}`;
       li.append(who, what); return li;
     }));
     $('m-abstract').textContent = team.abstract;
-    $('changes').hidden = !team.can_change;
+    $('changes').hidden = !team.can_change; $('leaving').hidden = !team.can_change;
+    $('sure-title').textContent = `Withdraw ${team.name}?`;
+    $('sure-undo').textContent = team.can_undo ? 'You can bring the team back while registration is open, if its name and members are still free.' : 'Registration has closed, so this cannot be undone.';
     $('qr').hidden = !me.ticket; $('barcode').hidden = Boolean(me.ticket);
     if (me.ticket) {
       const code = qrcode(0, 'M'); code.addData(me.ticket); code.make();
@@ -259,8 +271,18 @@ if (page === 'ticket') {
   const load = async () => {
     const me = await ACCOUNT.home();
     if (!me.team) return go('register.html');
-    draw(me);
+    draw(me); arrive(me.team);
   };
+  /* said once, right after registering or changing something */
+  function arrive(team) {
+    const how = location.search.slice(1); if (!how) return;
+    const wait = team.status === 'waitlisted';
+    const [title, text] = { new: wait ? ['Your team is on the waiting list', 'Every place is taken for now. This page will show your ticket if one opens.'] : ['Your team is registered', 'Keep the square code on this page for check-in. News for teams appears on the notice board here.'],
+      saved: ['Your changes are saved', ''], back: wait ? ['Your team is on the waiting list', 'Its place was taken in the meantime.'] : ['Your team is back', 'Your ticket has a new code, so use the one on this page.'] }[how] || [];
+    history.replaceState(null, '', location.pathname);
+    if (!title) return;
+    $('arrived-title').textContent = title; $('arrived-text').textContent = text; $('arrived').hidden = false; $('arrived').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' });
+  }
   const notices = async () => {
     const list = (await ACCOUNT.notices()).filter(n => n.audience !== 'evaluators');
     $('notices').hidden = !list.length;
@@ -273,11 +295,14 @@ if (page === 'ticket') {
 
   if (!ACCOUNT.connected) {
     const d = saved();
-    facts(d);
+    facts(d); loaded(); document.querySelector('.ticket').classList.remove('waiting');
     if (d.name) { $('m-go').textContent = 'Change my ticket'; document.querySelector('.ticket').classList.add('punched'); }
   } else {
     facts({}); $('m-go').parentElement.hidden = true;
-    twice($('leave'), 'Tap again to withdraw', async () => { await ACCOUNT.withdraw(); go('register.html'); });
+    const sure = $('sure');
+    $('leave').onclick = () => { $('sure-problem').textContent = ''; sure.showModal(); $('stay').focus(); };
+    $('stay').onclick = () => sure.close();
+    $('withdraw').onclick = () => act(async () => { try { await ACCOUNT.withdraw(); go('register.html'); } catch (e) { $('sure-problem').textContent = e.message; } });
     act(async () => { if (!await ACCOUNT.signedIn()) return go('login.html'); showLogout(); await load(); await notices(); });
     // an organiser may have changed something while this page was in the background
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('crew').hidden) act(load); });

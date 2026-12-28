@@ -1,10 +1,6 @@
 /* the ticket office at night: register, login and my ticket */
 [hidden]{display:none!important}
 body{min-height:100vh;display:flex;flex-direction:column;background:#22365a url(assets/ticket-office.svg) center/cover fixed}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:16px clamp(18px,5vw,64px);color:var(--cream);background:var(--ink);border-bottom:5px solid var(--gold)}
-.home{font:400 26px/1.2 var(--slab);text-decoration:none}
-.home span{color:#ff8f7a}
-.swap{font-weight:700;padding:8px 0;text-underline-offset:4px}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px 40px}
 .notice{background:var(--gold);border:3px solid var(--ink);padding:8px 16px;margin-bottom:20px;font-weight:700;text-align:center;max-width:1040px}
 .shadow{width:100%;max-width:1040px;filter:drop-shadow(0 14px 0 #0b122680)}
@@ -34,8 +30,6 @@ select:disabled{opacity:.6}
 textarea{width:100%;font:400 17px/1.5 Karla,sans-serif;color:var(--ink);background:#fffaf0;border:2px solid var(--ink);border-radius:0;padding:10px 12px;resize:vertical}
 .count{font-size:15px}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--teal);outline-offset:1px}
-[aria-invalid]{border-color:#a92c1d;background:#fff0ea}
-.error{color:#a92c1d;font-weight:700;font-size:15px}
 .pw{position:relative;display:block}
 .pw input{padding-right:70px}
 .peek{position:absolute;right:2px;top:2px;height:42px;padding:0 12px;border:0;background:none;font:700 15px Karla,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -113,8 +107,30 @@ details p{margin-top:6px}
   .mark{left:auto;right:14px;bottom:26px;transform-origin:center;font-size:28px}
 }
 @media(max-width:560px){
+  .crest{height:72px;margin:-4px 0 4px 10px}.stops{clear:both}.stops li{font-size:15px}
   .grid{grid-template-columns:1fr}
-  .home{font-size:22px}
   main{justify-content:flex-start}
   .facts{grid-template-columns:1fr}.facts dt{border:0;padding-bottom:0}.facts dd{padding-top:2px}
 }
+
+/* what to have ready, the summary, and what just happened */
+.ready{margin-top:14px;padding:12px 16px;border:2px solid var(--ink);background:#f6e3b4}
+.ready h2{font-size:19px}.ready ul{margin:6px 0 6px 20px}
+.copy{margin-top:8px;padding:10px 0;font-size:16px;text-align:left}
+.about-problem{margin-top:10px;padding:12px 16px;border-left:5px solid var(--teal);background:#fffaf0}
+#idea .about-problem p{white-space:pre-line}
+#summary section{margin-top:18px;border-top:2px solid var(--ink)}
+.part{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+.part h3{font-size:19px;min-width:0;overflow-wrap:anywhere}.part .link{padding:10px 0}
+#summary dl{display:grid;grid-template-columns:110px 1fr}
+#summary dt,#summary dd{padding:8px 0;border-top:2px dashed #16233f55;white-space:pre-line;overflow-wrap:anywhere}
+#summary dt{font:400 16px/1.5 var(--type)}#summary dd{font-weight:700}
+.notice .link{padding:4px 0}
+.arrived{margin-bottom:18px;padding:14px 18px;background:var(--teal);color:var(--cream);border:3px solid var(--ink)}
+.arrived:focus{outline:none}.arrived h2{font-size:25px}.arrived p{margin-top:4px}.arrived p:empty{display:none}
+.waiting .facts,.waiting .stub>*{visibility:hidden}
+.leaving{margin-top:30px;padding-top:10px;border-top:2px dashed #16233f55}
+dialog{margin:auto;width:min(520px,calc(100vw - 32px));padding:24px;border:3px solid var(--ink);background:var(--cream);color:var(--ink)}
+dialog::backdrop{background:#0b1226b3}
+dialog h2{font-size:26px;overflow-wrap:anywhere}dialog p{margin-top:10px}
+.danger{color:#a92c1d;border-color:#a92c1d}

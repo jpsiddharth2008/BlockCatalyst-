@@ -1,4 +1,4 @@
-// Shared by the admin, evaluator, check-in and project pages.
+// Shared by the admin, judge, check-in and project pages.
 const $ = id => document.getElementById(id);
 const go = url => location.replace(url);
 
@@ -21,8 +21,9 @@ function say(text, good) {
 async function act(task) {
   if (working) return;
   working = true; say(''); document.body.setAttribute('aria-busy', 'true');
-  try { await task(); } catch (e) { say(e.message); }
-  finally { working = false; document.body.removeAttribute('aria-busy'); }
+  const calm = busy(), slow = setTimeout(() => { if (!$('say').textContent && $('loading').hidden) say('Loading…', true); }, 400);
+  try { await task(); if ($('say').textContent === 'Loading…') say(''); } catch (e) { $('loading').hidden = true; say(e.message); }
+  finally { working = false; clearTimeout(slow); calm(); document.body.removeAttribute('aria-busy'); }
 }
 /* things that are hard to undo need a second tap. True on the second one. */
 function sure(button, question) {
@@ -37,8 +38,11 @@ function openFile(path) {
   act(async () => { try { const url = await ACCOUNT.fileLink(path); if (tab) { tab.opener = null; tab.location = url; } else location.href = url; } catch (e) { tab?.close(); throw e; } });
 }
 
-$('logout').onclick = () => act(async () => { await ACCOUNT.logOut(); go('login.html'); });
-const gate = html => { $('gate').innerHTML = html; $('gate').hidden = false; };
+/* unsaved project text kept on this device by submit.js */
+const DRAFT = 'bc-project-';
+const forgetDrafts = () => { try { Object.keys(localStorage).filter(k => k.startsWith(DRAFT)).forEach(k => localStorage.removeItem(k)); } catch {} };
+$('logout').onclick = () => act(async () => { forgetDrafts(); await ACCOUNT.logOut(); go('login.html'); });
+const gate = html => { $('gate').innerHTML = html; $('gate').hidden = false; $('loading').hidden = true; };
 
 /* who may open this page. The database checks again on every request; this only shows the right screen. */
 async function enter(need) {
@@ -46,7 +50,7 @@ async function enter(need) {
   if (!await ACCOUNT.signedIn()) { go('login.html'); return null; }
   const me = await ACCOUNT.home(), is = r => me.roles.includes(r);
   $('logout').hidden = false;
-  const pages = [is('admin') && ['admin.html', 'Admin'], is('evaluator') && ['score.html', 'Evaluator'], (is('volunteer') || is('admin')) && ['checkin.html', 'Check-in'], me.team && ['ticket.html', 'Our ticket']];
+  const pages = [is('admin') && ['admin.html', 'Admin'], is('evaluator') && ['score.html', 'Judge'], (is('volunteer') || is('admin')) && ['checkin.html', 'Check-in'], me.team && ['ticket.html', 'Our ticket']];
   $('other').innerHTML = h`${pages.filter(p => p && !location.pathname.endsWith(p[0])).map(([to, name]) => h`<a href="${to}">${name}</a>`)}`;
   const allowed = need === 'team' ? me.team : need === 'volunteer' ? is('volunteer') || is('admin') : is(need);
   if (!allowed) {

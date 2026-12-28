@@ -8,16 +8,12 @@
 .sun{position:absolute;right:9%;bottom:27%;width:min(170px,24vh);aspect-ratio:1;border-radius:50%;background:#fff0bd;box-shadow:0 0 0 22px #fff0bd55,0 0 0 50px #fff0bd2a}
 .top{position:relative;z-index:3;flex:none;pointer-events:none}   /* its empty area must not cover the train on phones */
 .bar,.copy>*{pointer-events:auto}
-.menu{padding:0 clamp(18px,6vw,88px);background:var(--ink);color:var(--cream);pointer-events:auto}
-.menu a:last-child{margin-left:auto}
+.menu{pointer-events:auto}
 .bar{padding:min(24px,2.4vh) clamp(18px,6vw,88px) 0}
 /* each logo has its own height so that they all look the same size */
 .logos{display:flex;align-items:center;gap:clamp(20px,4.4vw,64px);--h:clamp(44px,min(8.4vh,6.4vw),72px)}
 .logos img{width:auto;height:var(--h)}
 .logos img:nth-child(1){height:calc(.8*var(--h))}.logos img:nth-child(4){height:calc(.86*var(--h))}
-nav{display:flex;gap:clamp(14px,2.2vw,30px)}
-nav a{font-weight:700;text-decoration:none;padding:10px 0;border-bottom:3px solid transparent;white-space:nowrap}
-nav a:hover{border-color:var(--gold)}
 .copy{padding:min(4.6vh,44px) clamp(18px,6vw,88px) 0}
 h1{font-size:clamp(38px,min(11vw,13vh),150px);white-space:nowrap;letter-spacing:-.01em;text-shadow:.04em .04em 0 var(--cream)}
 h1 span{color:var(--red)}
@@ -27,7 +23,7 @@ h1 span{color:var(--red)}
 .board{background:var(--ink);color:var(--cream);border-radius:8px;padding:10px 13px 11px;box-shadow:5px 5px 0 #16233f55}
 .board>p{font:400 14px/1.2 var(--type);margin-bottom:7px;color:var(--gold)}
 .flaps{display:flex;flex-wrap:wrap;gap:6px 14px}
-.flap{text-align:center;font-size:12px}
+.flap{text-align:center;font-size:14px;line-height:1.3}
 .flap b,.word b{display:block;min-width:52px;font:400 28px/44px var(--slab);background:linear-gradient(#2b3b5f 49%,#0c1428 50%,#22304f 52%);border-radius:5px;margin-bottom:4px}
 .word{display:flex;gap:3px}
 .word b{min-width:27px;font-size:19px;line-height:36px;text-align:center;border-radius:4px;margin:0}
@@ -189,6 +185,7 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
 .cargo{list-style:none;background:var(--cream);border-top:3px solid var(--ink);padding:6px 20px}
 .cargo li{display:grid;grid-template-columns:170px 1fr auto;gap:6px 20px;align-items:center;padding:14px 0;border-bottom:2px dashed #16233f55}
 .cargo li:last-child{border:0}
+.cargo p{margin-top:4px;font-size:16px}
 .cargo code{font:400 16px var(--type)}
 .cargo strong{font-size:18px;line-height:1.35}
 .cargo a{font-weight:700;padding:10px 0;text-underline-offset:4px;white-space:nowrap}
@@ -262,7 +259,6 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
   .cargo li{grid-template-columns:1fr;gap:2px}
   .cargo a{justify-self:start}
 }
-@media(max-width:1060px){.wide{display:none}}
 @media(max-width:700px){
   .hero{--u:.8px;--cw:230px;--gap:36px}
   .logos{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;justify-items:center;gap:14px 20px;--h:46px}
@@ -285,7 +281,7 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
   .stampmark{width:70px;right:14px}.from{padding-right:70px}
   .van{padding-left:10px;padding-right:10px}.van ul{padding-left:8px;padding-right:8px;gap:8px}
   .van>i:nth-of-type(2),.van>i:nth-of-type(3){display:none}
-  .van li span{font-size:13px;padding:3px 5px}
+  .van li span{font-size:14px;padding:3px 5px}
 }
 /* short phones: tighten the text so the whole train shows on the first screen */
 @media(max-width:700px) and (max-height:760px){

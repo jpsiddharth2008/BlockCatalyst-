@@ -1,4 +1,4 @@
-// The evaluator's page: their teams along the top, the work on the left, the score card on the right.
+// The judge's page: their teams along the top, the work on the left, the score card on the right.
 let jobs = [], rounds = [], criteria = {}, job = null, marks = {}, changed = false;
 const state = j => j.conflict_reason ? 'aside' : j.submitted_at ? 'scored' : j.comment_for_team || j.private_note || Object.keys(j.scores).length ? 'draft' : 'todo';
 const LABEL = { scored: 'Submitted', draft: 'Draft', todo: 'To score', aside: 'Stepped aside' };
@@ -78,6 +78,7 @@ act(async () => {
   const [, all, list, news] = await Promise.all([load(), ACCOUNT.list('rounds', 'sort'), ACCOUNT.list('criteria', 'sort'), ACCOUNT.notices()]);
   rounds = all.filter(r => jobs.some(j => j.round_id === r.id)); rounds.forEach(r => { criteria[r.id] = list.filter(c => c.round_id === r.id); });
   $('notices').innerHTML = h`${news.filter(n => n.audience === 'evaluators').map(n => h`<section class="sheet notice"><h2>${n.title}</h2><p class="wording">${n.body}</p></section>`)}`;
+  $('loading').hidden = true;
   if (!jobs.length) { $('progress').textContent = 'My teams'; $('none').hidden = false; $('none').textContent = 'You have no teams yet. They appear here once submissions close and an admin assigns them.'; return; }
   $('round').innerHTML = h`${rounds.map(r => h`<option value="${r.id}">${r.name}</option>`)}`;
   $('round').value = (rounds.find(r => jobs.some(j => j.round_id === r.id && j.open)) || rounds.at(-1)).id; $('rounds').hidden = rounds.length < 2;

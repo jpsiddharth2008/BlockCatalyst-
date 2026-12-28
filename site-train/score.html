@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="staff.css">
 </head>
 <body>
-<header><a class="home" href="index.html">Block<span>Catalyst</span></a><span class="role">Evaluator</span><nav class="other" id="other" aria-label="Your other pages"></nav><button class="out" id="logout" type="button" hidden>Log out</button></header>
+<header><a class="home" href="index.html">Block<span>Catalyst</span></a><span class="role">Judge</span><nav class="other" id="other" aria-label="Your other pages"></nav><button class="out" id="logout" type="button" hidden>Log out</button></header>
+<p class="loading" id="loading" role="status">Loading…</p>
 <main class="gate sheet" id="gate" hidden></main>
 <main class="desk" id="inside" hidden>
   <div id="notices"></div>
@@ -26,6 +27,8 @@
 <script src="config.js"></script>
 <script src="assets/vendor/supabase.js"></script>
 <script src="account.js"></script>
+<script src="menu.js"></script>
+<script src="forms.js"></script>
 <script src="staff.js"></script>
 <script src="live.js" data-then="score.js"></script>
 </body>

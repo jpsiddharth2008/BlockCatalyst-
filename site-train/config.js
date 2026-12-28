@@ -42,6 +42,7 @@ const CONFIG = {
 
   sponsors: [],       // e.g. { name: 'Company', logo: 'assets/company.png', url: 'https://...' }
 
+  // A problem can have a third part, its description in 2 or 3 lines: ['CODE', 'Title', 'Description']. Admins edit them on Event details.
   // dark: true means the carriage colour needs dark lettering
   tracks: [
     { name: 'Smart Contract Security & Formal Verification', color: '#c8402f', problems: [

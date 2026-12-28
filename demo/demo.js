@@ -65,7 +65,7 @@ const ACCOUNT = (() => {
     home: async () => ({ roles: ['admin', 'evaluator', 'volunteer'], profile: { full_name: 'Sample' }, team: best }),
     call: async (name, details = {}) => READ[name] ? structuredClone(READ[name](details)) : stop(),
     list: async (table, order, match = {}) => structuredClone(TABLES[table].filter(r => Object.entries(match).every(([k, v]) => r[k] === v))),
-    notices: async () => news, save: stop, remove: stop, upload: stop, dropFile: stop, fileLink: stop,
+    notices: async () => news, save: stop, remove: stop, upload: stop, restore: stop, dropFile: stop, fileLink: stop,
     myWork: async () => [{ round_id: 1, name: 'Sample round', guide: round.guide, opens_at: round.submissions_open_at, closes_at: round.submissions_close_at, open: false, work: { title: best.project, summary: 'A made-up project summary.', file_path: 'sample', repo_url: null, video_url: null } }],
     myResults: async () => [{ round: 'Sample round', place: best.place, score: best.score, award: 'Sample award', comments: best.reviews.map(r => r.comment) }]
   };

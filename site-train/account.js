@@ -31,7 +31,7 @@ const ACCOUNT = (() => {
     23514: 'Something you typed does not fit. Check each field and try again.'
   };
   const explain = e => {
-    if (e.code === 'P0001') return e.message;
+    if (e.code === 'P0001') return e.message.replace(/\ban evaluator/g, 'a judge').replace(/evaluator/g, 'judge').replace(/Evaluator/g, 'Judge');   // the site says "judge"
     if (/fetch|network|load failed/i.test(e.message || '')) return 'We could not reach the server. Check your connection and try again.';
     return WORDS[e.code] || 'Something went wrong. Please try again.';
   };
@@ -56,6 +56,7 @@ const ACCOUNT = (() => {
     saveProfile: d => call('save_profile', { p_full_name: d.name, p_phone: d.phone, p_consent: d.consent }),
     saveTeam: d => call('save_team', { p_name: d.team, p_problem: d.problem, p_abstract: d.abstract, p_members: d.members }),
     withdraw: () => call('withdraw_team'),
+    restore: () => call('restore_team'),
 
     /* where each person's own page is */
     async landing() {
@@ -67,7 +68,18 @@ const ACCOUNT = (() => {
     /* projects and their PDFs */
     myWork: () => call('my_work'),
     myResults: () => call('my_results'),
-    async upload(path, file) { ok(await db.storage.from('submissions').upload(path, file, { contentType: 'application/pdf' })); },
+    /* sent by hand, not through the library, so the page can show how far it is */
+    async upload(path, file, progress) {
+      const token = (await db.auth.getSession()).data.session?.access_token;
+      await new Promise((done, fail) => {
+        const x = new XMLHttpRequest(), lost = () => fail(new Error('We could not send the report. Check your connection and try again.'));
+        x.open('POST', `${set.url}/storage/v1/object/submissions/${path}`);
+        x.setRequestHeader('apikey', set.key); x.setRequestHeader('Authorization', `Bearer ${token}`); x.setRequestHeader('Content-Type', 'application/pdf');
+        x.upload.onprogress = e => { if (e.lengthComputable) progress?.(Math.round(e.loaded / e.total * 100)); };
+        x.onload = () => x.status < 300 ? done() : fail(new Error(x.status === 403 || x.status === 400 ? 'The report was refused. Submissions may have closed.' : 'Something went wrong. Please try again.'));
+        x.onerror = lost; x.ontimeout = lost; x.send(file);
+      });
+    },
     async dropFile(path) { await db.storage.from('submissions').remove([path]); },
     async fileLink(path) { return ok(await db.storage.from('submissions').createSignedUrl(path, 600)).signedUrl; },
 

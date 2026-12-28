@@ -28,9 +28,9 @@ const VIEW = {
       no_closing_date: ['stop', 'Registration has no closing date', 'It stays open until you set one.', 'Set a date', 'event'],
       no_round: ['', 'There is no judging round yet', 'Teams need one to submit their work.', 'Add a round', 'evaluation'],
       no_criteria: ['', 'The scoring criteria are missing', 'Add them before evaluation starts.', 'Add criteria', 'evaluation'],
-      teams_short: ['stop', `${count(n, 'team needs', 'teams need')} another evaluator`, `Each team should have ${d.evaluators_per_team}.`, 'Assign', 'evaluation'],
-      evaluators_not_started: ['', `${count(n, 'evaluator has', 'evaluators have')} not started`, 'They have teams waiting to be scored.', 'See who', 'evaluation'],
-      scores_apart: ['', `${count(n, 'team has', 'teams have')} scores far apart`, `Their evaluators differ by more than ${plain(d.disagreement_points)} points.`, 'Compare', 'results'],
+      teams_short: ['stop', `${count(n, 'team needs', 'teams need')} another judge`, `Each team should have ${d.evaluators_per_team}.`, 'Assign', 'evaluation'],
+      evaluators_not_started: ['', `${count(n, 'judge has', 'judges have')} not started`, 'They have teams waiting to be scored.', 'See who', 'evaluation'],
+      scores_apart: ['', `${count(n, 'team has', 'teams have')} scores far apart`, `Their judges differ by more than ${plain(d.disagreement_points)} points.`, 'Compare', 'results'],
       reviews_done: ['', 'Every review is in', 'You can calculate the results.', 'Go to results', 'results'],
       no_team: ['', `${count(n, 'person', 'people')} signed up without a team`, 'They started, but did not finish registering.', 'See who', 'people', () => { look.show = 'no_team'; }]
     })[code];
@@ -54,6 +54,7 @@ const VIEW = {
     return h`<h1 tabindex="-1">Teams</h1>
       <div class="tools"><label>Search by team, person, roll number or email<input id="q" type="search" value="${look.q}"></label>
         ${pick('Status', 'status', [['', 'All'], ...Object.entries(STATUS).map(([k, [t]]) => [k, t])], look.status)}</div>
+      <div class="end lists"><b>Lists</b><button class="plain" type="button" data-list="teams">Download teams</button><button class="plain" type="button" data-list="members">Download members</button><button class="plain" type="button" data-list="print">Print the check-in list</button></div>
       <details class="sheet" id="add"><summary><b>Add a team</b></summary>${teamForm()}</details>
       <p class="gap"><b id="tally"></b></p><div class="rows" id="list"></div>`;
   },
@@ -61,7 +62,7 @@ const VIEW = {
   /* ---------- people ---------- */
   async people() {
     return h`<h1 tabindex="-1">People</h1>
-      <p>Everyone with an account. To bring in an evaluator, a check-in volunteer or another admin, ask them to sign up first, then give them the role here.</p>
+      <p>Everyone with an account. To bring in a judge, a check-in volunteer or another admin, ask them to sign up first, then give them the role here.</p>
       <div class="tools"><label>Search by name, email or team<input id="who" type="search" value="${look.who}"></label>
         ${pick('Show', 'show', [['all', 'Everyone'], ['staff', 'People with a role'], ['no_team', 'Signed up without a team']], look.show)}</div>
       <p><b id="tally"></b></p><div class="rows people" id="list"></div>`;
@@ -86,7 +87,7 @@ const VIEW = {
         ${tracks.map(t => h`<details id="t${t.id}"><summary class="tick"><span class="chip" style="background:${t.color}"></span><b>${t.id}. ${t.name}${t.is_active ? '' : ' (hidden)'}</b></summary>
           <form data-do="saveTrack" id="f-t${t.id}" data-id="${t.id}"><div class="fields">${box('Track name', 'name', t.name, 'required maxlength="120"')}<label>Colour<input type="color" name="color" value="${t.color}"></label>
             <label class="tick"><input type="checkbox" name="is_active"${t.is_active ? new Html(' checked') : ''}> Show on the site</label><button class="plain">Save track</button></div></form>
-          ${problems.filter(p => p.track_id === t.id).map(p => h`<form class="fields" data-do="saveProblem" id="f-${p.code}" data-code="${p.code}">${box(p.code, 'title', p.title, 'required maxlength="200"')}<label class="tick"><input type="checkbox" name="is_active"${p.is_active ? new Html(' checked') : ''}> Show on the site</label><button class="plain">Save</button></form>`)}
+          ${problems.filter(p => p.track_id === t.id).map(p => h`<form class="fields" data-do="saveProblem" id="f-${p.code}" data-code="${p.code}">${box(p.code, 'title', p.title, 'required maxlength="200"')}<label class="all">Description, 2 or 3 lines: the problem, and what a good answer looks like<textarea name="description" maxlength="1000">${p.description}</textarea></label><label class="tick"><input type="checkbox" name="is_active"${p.is_active ? new Html(' checked') : ''}> Show on the site</label><button class="plain">Save</button></form>`)}
           <form class="fields" data-do="addProblem" id="f-new${t.id}" data-track="${t.id}">${box('New problem code', 'code', '', 'required maxlength="30" placeholder="BRIG26-A0H-PS21"')}${box('Title', 'title', '', 'required maxlength="200"')}<button class="plain">Add problem</button></form></details>`)}
         <form class="fields" data-do="addTrack" id="f-track">${box('New track name', 'name', '', 'required maxlength="120"')}<label>Colour<input type="color" name="color" value="#8fc3cf"></label><button class="plain">Add track</button></form></section>`;
   },
@@ -108,15 +109,15 @@ const VIEW = {
         ${b.scoring_started ? h`<p>Scoring has started, so these are locked.</p><table class="tidy"><tbody>${criteria.map(c => h`<tr><td><b>${c.name}</b><br>${c.description}</td><td>0 to ${plain(c.max_score)}</td><td>${Math.round(c.weight / total * 100)}% of the score</td></tr>`)}</tbody></table>`
           : h`<p class="quiet">Weight is how much a part counts compared with the others.</p>${criteria.map(c => h`<form class="fields" id="f-c${c.id}" data-do="saveCriterion" data-id="${c.id}">${criterionBoxes(c)}<p class="end"><button class="plain">Save</button><button class="plain" type="button" data-do="removeCriterion" data-id="${c.id}" data-sure="Tap again to remove">Remove</button><span class="quiet">${Math.round(c.weight / total * 100)}%</span></p></form>`)}
           <form class="fields" id="f-newc" data-do="addCriterion">${criterionBoxes({ max_score: 10, weight: 1 })}<p class="end"><button class="plain">Add</button></p></form>`}</section>
-      <section class="sheet gap"><h2>Evaluators</h2>
-        <form class="fields" id="f-rules" data-do="saveRules">${box('Evaluators for each team', 'evaluators_per_team', s.evaluators_per_team, 'type="number" min="1" max="10" required')}${box('Flag a team when scores differ by more than', 'disagreement_points', plain(s.disagreement_points), 'type="number" min="1" max="100" required')}<button class="plain">Save</button></form>
-        ${b.evaluators.length ? h`<table class="tidy"><thead><tr><th scope="col">Evaluator</th><th scope="col">Submitted</th></tr></thead><tbody>${b.evaluators.map(e => h`<tr><td>${e.name}</td><td>${e.done} of ${e.teams}</td></tr>`)}</tbody></table>` : h`<p class="gap">There are no evaluators yet. Give people the role on the <a href="#people">People</a> page.</p>`}</section>
+      <section class="sheet gap"><h2>Judges</h2>
+        <form class="fields" id="f-rules" data-do="saveRules">${box('Judges for each team', 'evaluators_per_team', s.evaluators_per_team, 'type="number" min="1" max="10" required')}${box('Flag a team when scores differ by more than', 'disagreement_points', plain(s.disagreement_points), 'type="number" min="1" max="100" required')}<button class="plain">Save</button></form>
+        ${b.evaluators.length ? h`<table class="tidy"><thead><tr><th scope="col">Judge</th><th scope="col">Submitted</th></tr></thead><tbody>${b.evaluators.map(e => h`<tr><td>${e.name}</td><td>${e.done} of ${e.teams}</td></tr>`)}</tbody></table>` : h`<p class="gap">There are no judges yet. Give people the role on the <a href="#people">People</a> page.</p>`}</section>
       <section class="sheet gap"><div class="heading"><h2>Who scores which team</h2>${closed ? h`<button class="ticket-btn" type="button" data-do="assignAll">Assign automatically</button>` : ''}</div>
-        ${closed ? '' : h`<p>You can assign evaluators once submissions close.</p>`}
-        ${b.teams.length ? h`<div class="scroll"><table class="tidy"><thead><tr><th scope="col">Team</th><th scope="col">Evaluators</th></tr></thead><tbody>${b.teams.map(t => h`<tr><td><b>Team ${t.number}</b><br>${t.name}</td><td>
+        ${closed ? '' : h`<p>You can assign judges once submissions close.</p>`}
+        ${b.teams.length ? h`<div class="scroll"><table class="tidy"><thead><tr><th scope="col">Team</th><th scope="col">Judges</th></tr></thead><tbody>${b.teams.map(t => h`<tr><td><b>Team ${t.number}</b><br>${t.name}</td><td>
           ${t.reviews.map(r => h`<p class="tick">${r.evaluator}: ${r.conflict_reason ? `stepped aside (${r.conflict_reason})` : r.submitted_at ? `submitted, ${plain(r.total)} of 100` : r.started ? 'draft' : 'not started'}
             ${r.submitted_at ? h`<button class="plain" type="button" data-do="reopen" data-id="${r.assignment_id}" data-sure="Tap again to reopen">Reopen</button>` : r.conflict_reason ? '' : h`<button class="plain" type="button" data-do="unassign" data-id="${r.assignment_id}" data-sure="Tap again to remove">Remove</button>`}</p>`)}
-          ${closed ? h`<form class="tick" id="f-a${t.number}" data-do="assignOne" data-id="${t.id}"><select name="evaluator" required aria-label="Evaluator for team ${t.number}"><option value="">Add an evaluator</option>${b.evaluators.map(e => h`<option value="${e.user_id}">${e.name}</option>`)}</select><button class="plain">Add</button></form>` : ''}</td></tr>`)}</tbody></table></div>` : h`<p>No team has submitted yet.</p>`}
+          ${closed ? h`<form class="tick" id="f-a${t.number}" data-do="assignOne" data-id="${t.id}"><select name="evaluator" required aria-label="Judge for team ${t.number}"><option value="">Add a judge</option>${b.evaluators.map(e => h`<option value="${e.user_id}">${e.name}</option>`)}</select><button class="plain">Add</button></form>` : ''}</td></tr>`)}</tbody></table></div>` : h`<p>No team has submitted yet.</p>`}
         ${b.not_submitted.length ? h`<details class="gap" id="late"><summary><b>${count(b.not_submitted.length, 'team has', 'teams have')} not submitted</b></summary><p>${b.not_submitted.map(t => `${t.name} (Team ${t.number})`).join(', ')}</p></details>` : ''}</section>
       ${add}`;
   },
@@ -127,6 +128,7 @@ const VIEW = {
     if (!round) return h`<h1 tabindex="-1">Results</h1><p>There is no round yet. Add one on the <a href="#evaluation">Evaluation</a> page.</p>`;
     const b = await ACCOUNT.call('evaluation_board', { p_round: round.id }), out = Boolean(round.results_published_at);
     const ranked = [...b.teams].sort((x, y) => (x.place ?? 1e9) - (y.place ?? 1e9) || x.number - y.number), last = b.teams.map(t => t.calculated_at).filter(Boolean).sort()[0];
+    Object.assign(seen, { ranked, round });
     const tied = t => t.place && b.teams.some(o => o !== t && o.place === t.place), left = b.teams.flatMap(t => t.reviews).filter(r => !r.conflict_reason && !r.submitted_at).length;
     return h`<h1 tabindex="-1">Results</h1>${roundPicker()}
       <section class="sheet gap"><h2>${out ? 'Published' : last ? 'Check, then publish' : 'Not calculated yet'}</h2>
@@ -134,8 +136,9 @@ const VIEW = {
         <div class="end">${out ? h`<button class="plain" type="button" data-do="unpublish" data-sure="Tap again to take back">Take the results back</button>`
           : h`<button class="${last ? 'plain' : 'ticket-btn'}" type="button" data-do="calculate" data-sure="${last ? 'Places set by hand will be replaced. Go on?' : ''}">${last ? 'Calculate again' : 'Calculate results'}</button>
             ${last ? h`<button class="ticket-btn" type="button" data-do="publish" data-sure="Tap again to publish">Publish results</button>${left ? h`<label class="tick"><input type="checkbox" id="anyway"> Publish without the missing reviews</label>` : ''}` : ''}`}</div></section>
+      ${last ? h`<div class="end lists"><button class="plain" type="button" data-list="results">Download results</button></div>` : ''}
       ${ranked.length ? h`<div class="rows gap">${ranked.map(t => h`<details id="r${t.number}"><summary><b>${t.place ?? '–'}</b><span><b>${t.name}</b><br>Team ${t.number}</span><span>${t.score == null ? 'No score yet' : `${plain(t.score)} of 100`}${t.award ? `, ${t.award}` : ''}</span><span>${tied(t) ? h`<span class="tag stop">Tied</span>` : t.flagged ? h`<span class="tag wait">Check</span>` : ''}</span></summary>
-        <div class="inside">${t.flagged ? h`<p><b>${t.spread > 0 && t.reviews.filter(r => r.total != null).length > 1 ? `Its evaluators are ${plain(t.spread)} points apart.` : 'It has fewer reviews than planned.'}</b></p>` : ''}
+        <div class="inside">${t.flagged ? h`<p><b>${t.spread > 0 && t.reviews.filter(r => r.total != null).length > 1 ? `Its judges are ${plain(t.spread)} points apart.` : 'It has fewer reviews than planned.'}</b></p>` : ''}
           ${t.reviews.filter(r => !r.conflict_reason).map(r => h`<h3>${r.evaluator}: ${r.total == null ? 'not finished' : `${plain(r.total)} of 100`}</h3>${r.comment ? h`<p class="wording">For the team: ${r.comment}</p>` : ''}${r.note ? h`<p class="wording">Private note: ${r.note}</p>` : ''}`)}
           ${last && !out ? h`<form class="fields" id="f-p${t.number}" data-do="setPlace" data-id="${t.id}">${box('Place', 'place', t.place, 'type="number" min="1"')}${box('Award, if any', 'award', t.award, 'maxlength="80"')}<button class="plain">Save place</button></form>` : ''}</div></details>`)}</div>` : h`<p class="gap">No team has submitted yet.</p>`}`;
   },
@@ -143,10 +146,10 @@ const VIEW = {
   /* ---------- announcements ---------- */
   async announcements() {
     const list = (await ACCOUNT.list('announcements')).reverse();
-    const boxes = (a = {}) => h`<div class="fields">${box('Title', 'title', a.title, 'required minlength="2" maxlength="120"')}${pick('For', 'audience', [['participants', 'Teams'], ['evaluators', 'Evaluators']], a.audience)}<label class="all">Message<textarea name="body" required maxlength="4000">${a.body}</textarea></label></div>`;
-    return h`<h1 tabindex="-1">Announcements</h1><p>Teams see these on their ticket page, and evaluators above their list of teams. They are not emailed.</p>
+    const boxes = (a = {}) => h`<div class="fields">${box('Title', 'title', a.title, 'required minlength="2" maxlength="120"')}${pick('For', 'audience', [['participants', 'Teams'], ['evaluators', 'Judges']], a.audience)}<label class="all">Message<textarea name="body" required maxlength="4000">${a.body}</textarea></label></div>`;
+    return h`<h1 tabindex="-1">Announcements</h1><p>Teams see these on their ticket page, and judges above their list of teams. They are not emailed.</p>
       <form class="sheet gap" id="f-say" data-do="addNews"><h2>Write one</h2>${boxes()}<p class="end"><button class="ticket-btn" name="how" value="publish">Publish</button><button class="plain" name="how" value="draft">Save as draft</button></p></form>
-      ${list.length ? h`<div class="rows people gap">${list.map(a => h`<details id="n${a.id}"><summary><b>${a.title}</b><span>${a.audience === 'evaluators' ? 'Evaluators' : 'Teams'}</span><span class="tag ${a.published_at ? 'good' : 'wait'}">${a.published_at ? 'Published' : 'Draft'}</span></summary>
+      ${list.length ? h`<div class="rows people gap">${list.map(a => h`<details id="n${a.id}"><summary><b>${a.title}</b><span>${a.audience === 'evaluators' ? 'Judges' : 'Teams'}</span><span class="tag ${a.published_at ? 'good' : 'wait'}">${a.published_at ? 'Published' : 'Draft'}</span></summary>
         <div class="inside"><form id="f-n${a.id}" data-do="saveNews" data-id="${a.id}">${boxes(a)}<p class="end"><button class="plain" name="how" value="keep">Save</button><button class="plain" name="how" value="${a.published_at ? 'draft' : 'publish'}">${a.published_at ? 'Unpublish' : 'Publish'}</button><button class="plain" type="button" data-do="removeNews" data-id="${a.id}" data-sure="Tap again to delete">Delete</button></p></form></div></details>`)}</div>` : ''}`;
   }
 };
@@ -186,7 +189,7 @@ function listTeams() {
   $('list').innerHTML = h`${found.map(teamRow)}`;
 }
 
-const ROLES = [['admin', 'an admin'], ['evaluator', 'an evaluator'], ['volunteer', 'a volunteer']];
+const ROLES = [['admin', 'an admin'], ['evaluator', 'a judge'], ['volunteer', 'a volunteer']];
 async function listPeople() {
   const asked = look.who + look.show, people = await ACCOUNT.call('find_people', { p_search: look.who, p_show: look.show });
   if (asked !== look.who + look.show || !$('tally')) return;   // the search has moved on
@@ -206,13 +209,13 @@ const roundPicker = () => seen.rounds.length > 1 ? h`<div class="tools">${pick('
 /* the record of changes, in words */
 function didWhat({ action, details: d, team, person }) {
   const t = team ? `Team ${team}` : 'a team', x = d.after || d.before || {};
-  const role = r => r === 'volunteer' ? 'a volunteer' : r === 'admin' ? 'an admin' : 'an evaluator';
+  const role = r => r === 'volunteer' ? 'a volunteer' : r === 'admin' ? 'an admin' : 'a judge';
   return ({
     'add team': `added ${t}`, 'edit team': `edited ${t}`, 'withdraw team': `withdrew ${t}`, 'set team status': `changed ${t} to ${(STATUS[d.to] || [''])[0].toLowerCase()}`,
     'insert deadline_exceptions': `gave ${t} extra time`, 'undo check-in': `undid a check-in in ${t}`,
     'insert user_roles': `made ${person || 'someone'} ${role(x.role)}`, 'delete user_roles': `removed ${person || 'someone'} as ${x.role}`,
     'update event_settings': 'changed the event settings', 'update site_content': 'changed the details on the train',
-    'assign evaluators': 'assigned evaluators', 'assign evaluator': `gave ${t} an evaluator`, 'unassign evaluator': `took an evaluator off ${t}`, 'reopen review': 'reopened a review',
+    'assign evaluators': 'assigned judges', 'assign evaluator': `gave ${t} a judge`, 'unassign evaluator': `took a judge off ${t}`, 'reopen review': 'reopened a review',
     'calculate results': 'calculated the results', 'set place': `set a place for ${t}`, 'publish results': 'published the results', 'take back results': 'took the results back'
   })[action] || (() => {
     const [verb, table = ''] = action.split(' '), thing = { tracks: 'a track', problems: 'a problem statement', rounds: 'a round', criteria: 'a scoring criterion', announcements: 'an announcement' }[table];
@@ -246,7 +249,7 @@ const DO = {
   async saveText(d) { await ACCOUNT.save('site_content', { content: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.trim()])) }, { id: true }); return 'Saved. The home page shows it now.'; },
   async saveTrack(d, el) { await ACCOUNT.save('tracks', { name: d.name.trim(), color: d.color, dark: dark(d.color), is_active: 'is_active' in d }, { id: Number(el.dataset.id) }); return 'Track saved.'; },
   async addTrack(d) { await ACCOUNT.save('tracks', { id: Math.max(0, ...seen.tracks.map(t => t.id)) + 1, name: d.name.trim(), color: d.color, dark: dark(d.color) }); return 'Track added.'; },
-  async saveProblem(d, el) { await ACCOUNT.save('problems', { title: d.title.trim(), is_active: 'is_active' in d }, { code: el.dataset.code }); return 'Problem saved.'; },
+  async saveProblem(d, el) { await ACCOUNT.save('problems', { title: d.title.trim(), description: words(d.description), is_active: 'is_active' in d }, { code: el.dataset.code }); return 'Problem saved.'; },
   async addProblem(d, el) { const id = Number(el.dataset.track); await ACCOUNT.save('problems', { code: d.code.trim(), title: d.title.trim(), track_id: id, sort: seen.problems.filter(p => p.track_id === id).length + 1 }); return 'Problem added.'; },
 
   async addRound(d) { look.round = (await ACCOUNT.save('rounds', { name: d.name.trim(), sort: seen.rounds.length + 1 })).id; return 'Round added.'; },
@@ -261,12 +264,12 @@ const DO = {
   async saveRules(d) { await ACCOUNT.save('event_settings', { evaluators_per_team: Number(d.evaluators_per_team), disagreement_points: Number(d.disagreement_points) }, { id: true }); return 'Saved.'; },
   async assignAll() {
     const r = await ACCOUNT.call('assign_evaluators', { p_round: look.round });
-    if (r.teams_short.length) { await show(); throw new Error(`There are not enough evaluators for Team ${r.teams_short.sort((a, b) => a - b).join(', ')}.`); }
-    return r.added ? `${count(r.added, 'review')} assigned.` : 'Every team already has enough evaluators.';
+    if (r.teams_short.length) { await show(); throw new Error(`There are not enough judges for Team ${r.teams_short.sort((a, b) => a - b).join(', ')}.`); }
+    return r.added ? `${count(r.added, 'review')} assigned.` : 'Every team already has enough judges.';
   },
-  async assignOne(d, el) { await ACCOUNT.call('assign_one', { p_round: look.round, p_team: el.dataset.id, p_evaluator: d.evaluator }); return 'Evaluator added.'; },
-  async unassign(d, el) { await ACCOUNT.call('unassign', { p_assignment: el.dataset.id }); return 'Evaluator removed.'; },
-  async reopen(d, el) { await ACCOUNT.call('reopen_review', { p_assignment: el.dataset.id }); return 'Reopened. The evaluator can change it now.'; },
+  async assignOne(d, el) { await ACCOUNT.call('assign_one', { p_round: look.round, p_team: el.dataset.id, p_evaluator: d.evaluator }); return 'Judge added.'; },
+  async unassign(d, el) { await ACCOUNT.call('unassign', { p_assignment: el.dataset.id }); return 'Judge removed.'; },
+  async reopen(d, el) { await ACCOUNT.call('reopen_review', { p_assignment: el.dataset.id }); return 'Reopened. The judge can change it now.'; },
 
   async calculate() { await ACCOUNT.call('calculate_results', { p_round: look.round }); return 'Results calculated.'; },
   async setPlace(d, el) { await ACCOUNT.call('set_place', { p_round: look.round, p_team: el.dataset.id, p_place: number(d.place), p_award: d.award }); return 'Place saved.'; },
@@ -279,6 +282,29 @@ const DO = {
   },
   async removeNews(d, el) { await ACCOUNT.remove('announcements', { id: Number(el.dataset.id) }); return 'Deleted.'; }
 };
+
+/* ---------- lists to take away ---------- */
+/* Excel runs a cell that starts with = + - or @, and people type these cells, so those get a ' in front. Phone numbers stay as they are. */
+const cell = v => { const t = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) && !/^\+?[0-9 -]+$/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; };
+const LISTS = {
+  teams: () => [['Team number', 'Team', 'Status', 'Problem code', 'Problem', 'Contact email', 'Contact phone', 'Members', 'Checked in', 'Registered'],
+    ...seen.teams.map(t => [t.number, t.name, STATUS[t.status][0], t.problem_code, t.problem, t.contact_email, t.contact_phone, t.members.length, t.members.filter(m => m.checked_in_at).length, when(t.created_at)])],
+  members: () => [['Team number', 'Team', 'Status', 'Name', 'Roll number', 'Department', 'Year', 'Checked in'],
+    ...seen.teams.flatMap(t => t.members.map(m => [t.number, t.name, STATUS[t.status][0], m.name, m.roll_number, m.department, m.year, m.checked_in_at ? when(m.checked_in_at) : '']))],
+  results: () => [['Place', 'Team number', 'Team', 'Score of 100', 'Award', 'Reviews finished'], ...seen.ranked.map(t => [t.place, t.number, t.name, t.score == null ? '' : plain(t.score), t.award, t.reviews.filter(r => r.total != null).length])]
+};
+function download(name) {
+  const text = '\ufeff' + LISTS[name]().map(row => row.map(cell).join(',')).join('\r\n');   // the first character tells Excel to read every script
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: `blockcatalyst-${name}-${new Date().toLocaleDateString('en-CA')}.csv` });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); say('Downloaded. Open it with Excel. It holds personal details, so keep it safe.', true);
+}
+function printList() {
+  const paper = $('paper') || document.body.appendChild(Object.assign(document.createElement('section'), { id: 'paper' }));
+  paper.innerHTML = h`<h1>BlockCatalyst check-in list</h1><p>Printed ${when(new Date())}. Confirmed teams only.</p>
+    <table><thead><tr><th>Team</th><th>Name</th><th>Roll number</th><th>Department, year</th><th>Here</th></tr></thead>
+    ${seen.teams.filter(t => t.status === 'confirmed').sort((a, b) => a.number - b.number).map(t => h`<tbody>${t.members.map((m, i) => h`<tr>${i ? '' : h`<th rowspan="${t.members.length}">${t.number}. ${t.name}</th>`}<td>${m.name}</td><td>${m.roll_number}</td><td>${m.department}, ${m.year}</td><td>${m.checked_in_at ? '✓' : ''}</td></tr>`)}</tbody>`)}</table>`;
+  print();
+}
 
 /* ---------- drawing and events ---------- */
 const place = () => NAMES[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
@@ -311,6 +337,7 @@ work.addEventListener('submit', e => {
 work.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.file) return openFile(b.dataset.file);
+  if (b.dataset.list) return b.dataset.list === 'print' ? printList() : download(b.dataset.list);
   if (b.dataset.signal) { const [, , , , to, first] = seen.signals[b.dataset.signal]; first?.(); location.hash = to; return; }
   if (b.dataset.do && (!b.dataset.sure || sure(b, b.dataset.sure))) run(b.dataset.do, {}, b);
 });
@@ -328,4 +355,4 @@ addEventListener('hashchange', () => { if (narrow.matches) menu.open = false; wo
 const narrow = matchMedia('(max-width:820px)'), menu = document.querySelector('.line details');
 const fit = () => { menu.open = !narrow.matches; };
 narrow.addEventListener('change', fit); fit();
-act(async () => { if (await enter('admin')) await show(); });
+act(async () => { if (await enter('admin')) { await show(); } $('loading').hidden = true; });

@@ -8,7 +8,7 @@ Use the `themed-event-site` skill.
 From those earlier rounds, the team found heavily animated versions too busy: keep motion calm, and do not brand every section as RIG (RIG is a host; there are other sponsors).
 
 ## Train site (25 Dec 2026)
-`site-train/` is the direction the user chose and approved: journey page, rail yard for tracks, ticket-shaped register and login. BlockCatalyst must stay one word on one line, with no boxed label above it. Six tracks and 20 problem statements are in its `config.js`; two tracks are still to come. Accounts work on this computer only, through `backend/` (see its README); nothing is online. Register is four steps (account, you, team, idea) in the same ticket design.
+`site-train/` is the direction the user chose and approved: journey page, rail yard for tracks, ticket-shaped register and login. BlockCatalyst must stay one word on one line, with no boxed label above it. Six tracks and 20 problem statements are in its `config.js`; two tracks are still to come. Accounts work on this computer only, through `backend/` (see its README); nothing is online. Register is five steps (email, you, team, idea, check) in the same ticket design; a team is registered only from the last one.
 The user keeps the sunset look. Three dusk heroes were tried and rejected (25 Dec 2026); do not go back to a dusk version unless asked. `site-train/` is the only train version kept: on 26 Dec 2026 the user had the others removed (dusk heroes, `designs/train/`, `chain-express/`).
 26 Dec 2026, the user's design for the sunset hero: 7 blocks coupled from the start, normal scrolling down moves the train left, blocks never shrink, the engine leaves the screen, then the train comes round and stops at a station before the telegram. Touching a block opens a cargo card with key landing-page details (`home.js`, `config.js`). Unknown details stay "To be announced". There is no replay button and no hint telling visitors to touch the flask (the user wants it discovered); touching it starts the reaction (flask boils over, links light up one by one, blocks jolt). `BlockCatalyst-website.zip` is a shareable copy of `site-train/` from 26 Dec 2026. Fonts are stored in `assets/fonts/`.
 
@@ -19,13 +19,14 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 - All six logos (Amrita far left, B-RIG, TIFAC, IIC, CybeReach, WiCyS) at the top and bottom of the home page. Top: slim navy menu bar, then see-through logos straight on the sky with generous space around them, no box, then BlockCatalyst. A "presents" line was tried and rejected as awkward; do not bring it back unless asked. The whole train must fit on a 1280x800 screen. The hexagon logo also goes on the register and B-RIG pages.
 - Use the logo files the user supplied; do not ask to download others. The college has approved the logos.
 - Footer: white strip of logos (Amrita, B-RIG, TIFAC, IIC, CybeReach, WiCyS), links, copyright. About links to Amrita, CybeReach, WiCyS and B-RIG.
+- `site-train/menu.js` is the one main menu for every public page, and `forms.js` the one place for form messages and button texts; change them there only. The site says "judge"; the database keeps the word evaluator.
 - Admin, evaluator, check-in and project pages are built and connected to the test backend.
 - `demo/` holds sample copies of the admin, judge, check-in and results pages with made-up data and no login, for showing people. Never upload it with the site; the real pages keep their login. After changing those pages, run `python demo/make.py`.
 - The `backend` branch is not merged into `main` until the user says so.
 
 ## Not decided yet (use placeholders, never invent)
 Test settings must never show on the site as if they were real (27 Dec 2026: made-up registration dates did, and the user objected).
-Registration dates, prizes, rounds and scoring criteria, rules, contact, date the data is deleted. The B-RIG page text is written from the college website and needs the club's check.
+Registration dates, prizes, rounds and scoring criteria, rules, contact, date the data is deleted, the description of each problem (admins add it on Event details; the text comes from the organisers). The B-RIG page text is written from the college website and needs the club's check.
 
 ## Before publishing
 - Have the college check the privacy note, and the club check the B-RIG page text.

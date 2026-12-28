@@ -36,6 +36,7 @@ Emails are never sent. Read them, and click their links, at http://127.0.0.1:543
 | `migrations/..500_event_day.sql` | Check-in, roles, admin tools |
 | `migrations/..600_tracks.sql` | The 6 tracks and 20 problems |
 | `migrations/..700_role_pages.sql` | What the admin, evaluator and project pages read |
+| `migrations/20261228000100_corrections.sql` | Names need letters, undo a withdrawal, one phone number everywhere |
 | `seed.sql` | For your computer only: opens registration |
 
 Once the real project is online, never edit an old migration. Add a new numbered file instead.

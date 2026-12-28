@@ -37,4 +37,4 @@ $('found').addEventListener('submit', e => {
 $('found').addEventListener('click', e => { if (e.target.id === 'next') { say(''); $('found').hidden = true; $('scan').hidden = false; if (canScan) act(start); else $('short').focus(); } });
 addEventListener('pagehide', stop);
 if (!canScan) { $('camera').hidden = true; $('camera-note').textContent = 'This browser cannot scan codes. Use Chrome on an Android phone, or type the code.'; }
-act(() => enter('volunteer'));
+act(async () => { await enter('volunteer'); $('loading').hidden = true; });
