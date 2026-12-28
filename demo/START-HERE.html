@@ -17,6 +17,8 @@ a:hover,a:focus-visible{background:#e9b23c}
 <body>
 <main>
 <h1>BlockCatalyst: all pages</h1>
+<p id="stuck" hidden><b>These links do not work here.</b> Open the demo folder and double-click START-HERE.html, so it opens in Chrome.</p>
+<script>document.getElementById("stuck").hidden = /^(file|https?):$/.test(location.protocol);</script>
 <h2>Website</h2>
 <p>Nothing you type here is saved.</p>
 <ul>
