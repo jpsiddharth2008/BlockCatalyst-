@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our ticket · BlockCatalyst</title>
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="base.css?v=528c1e23">
-<link rel="stylesheet" href="office.css?v=14ef9020">
+<link rel="stylesheet" href="base.css?v=835a9ca6">
+<link rel="stylesheet" href="office.css?v=6fd508f9">
 </head>
 <body data-page="ticket">
 <header class="menu" id="menu"></header>
-<script src="menu.js?v=8b2b65b1"></script>
+<script src="menu.js?v=80b39f72"></script>
 <main>
 <p class="notice" id="notice" hidden></p>
-<div class="arrived" id="arrived" role="status" tabindex="-1" hidden><h2 id="arrived-title"></h2><p id="arrived-text"></p></div>
   <div class="shadow"><div class="ticket waiting">
   <section class="mine" id="mine">
     
@@ -23,17 +22,8 @@
     <p class="end"><a class="ticket-btn" id="m-go" href="register.html">Get your ticket</a></p>
 
     <p id="needs"></p>
-    <div id="crew" hidden>
-      <h2 class="step">Your team</h2>
-      <ul class="members" id="members"></ul>
-      <details><summary>Our idea</summary><p id="m-abstract"></p></details>
-      <div class="end" id="changes"><a class="plain as-btn" href="register.html?edit">Change the details</a></div>
-    </div>
-    <p class="end" id="project" hidden><a class="ticket-btn" href="submit.html">Project and results</a></p>
-    <p class="end" id="checkin" hidden><a class="plain as-btn" href="checkin.html">Check people in</a></p>
+    <p class="end" id="back" hidden><a class="plain as-btn" href="team.html">Back to my team</a></p>
     <p id="result" role="status"></p>
-    <section id="notices" hidden><h2 class="step">Notice board</h2><ul class="notices" id="notice-list"></ul></section>
-    <details class="leaving" id="leaving" hidden><summary>We cannot take part</summary><p>You can withdraw your team while registration is open.</p><div class="end"><button type="button" class="plain" id="leave">Withdraw our team</button></div></details>
   </section>
   <aside class="stub" id="stub" aria-label="Your ticket so far">
     <p class="stub-top">Admit one block</p>
@@ -46,18 +36,11 @@
   </aside>
 </div></div>
 </main>
-<dialog id="sure" aria-labelledby="sure-title">
-  <h2 id="sure-title"></h2>
-  <p>Your ticket and its check-in code stop working at once, and your place is free for another team.</p>
-  <p id="sure-undo"></p>
-  <div class="end"><button type="button" class="ticket-btn" id="stay">Keep our team</button><button type="button" class="plain danger" id="withdraw" data-busy="Withdrawing…">Withdraw the team</button></div>
-  <p id="sure-problem" class="error" role="alert"></p>
-</dialog>
 <script src="config.js?v=d0610119"></script>
 <script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
 <script src="assets/vendor/qrcode.js?v=79ec86f8"></script>
-<script src="account.js?v=327e5e21"></script>
+<script src="account.js?v=a6233c91"></script>
 <script src="forms.js?v=96cb6eaa"></script>
-<script src="live.js?v=381b28f6" data-then="office.js?v=a7ec4728"></script>
+<script src="live.js?v=381b28f6" data-then="office.js?v=5f974549"></script>
 </body>
 </html>

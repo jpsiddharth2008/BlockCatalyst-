@@ -1,21 +1,75 @@
-// The main menu, the same on every public page. Change it here only. Also adds "Skip to content" to every page.
-(() => {
+// The main menu, the same on every public and team page, and what changes once someone is logged in.
+// account.js keeps two things in this browser: the login itself (bc-login) and which pages the person has (bc-who).
+// They only decide what is shown here. The database checks every request.
+const MENU = (() => {
   const page = location.pathname.split('/').pop() || 'index.html', home = page === 'index.html', box = document.getElementById('menu');
-  if (box) {
-    const mine = page === 'ticket.html' ? ['ticket.html', 'Our ticket'] : ['register.html', 'Register'];
-    const links = [['index.html', 'Home'], ['index.html#tracks', 'Tracks'], ['index.html#timeline', 'Timeline'], ['index.html#prizes', 'Prizes'], ['index.html#faq', 'Rules and FAQ'], ['about.html', 'About'], ['b-rig.html', 'B-RIG'], mine];
-    const link = ([to, name], more = '') => `<a href="${home && to.includes('#') ? to.slice(10) : to}"${to === page ? ' aria-current="page"' : ''}${more}>${name}</a>`;
-    box.innerHTML = `${home ? '' : '<a class="home" href="index.html">Block<span>Catalyst</span></a>'}
-      <button class="open-menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
-      <nav id="links" aria-label="Main">${links.map(l => link(l)).join('')}</nav>
-      ${link(['login.html', 'Log in'], ' id="login-link"')}<button class="link" id="logout" type="button" data-busy="Logging out…" hidden>Log out</button>`;
-    const button = box.querySelector('.open-menu'), nav = box.querySelector('nav');
-    const set = on => { nav.classList.toggle('shown', on); button.setAttribute('aria-expanded', on); button.textContent = on ? 'Close' : 'Menu'; };
-    button.onclick = () => set(!nav.classList.contains('shown'));
-    nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-    document.addEventListener('click', e => { if (!box.contains(e.target)) set(false); });
-    box.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('shown')) { set(false); button.focus(); } });
+  // the sample pages in demo/ use this file from another folder
+  const at = new URL('.', document.currentScript.src).href === new URL('.', location.href).href ? '' : '../site-train/';
+  const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const PAGES = {
+    admin: ['admin.html', 'Admin', 'Open admin'], judge: ['score.html', 'Judging', 'Open judging'], checkin: ['checkin.html', 'Check-in', 'Open check-in'],
+    team: ['team.html', 'My team', 'Open my team page'], ticket: ['ticket.html', 'Our ticket'], project: ['submit.html', 'Project'],
+    register: ['register.html', 'Finish registering', 'Finish registering'], any: ['login.html', 'My page', 'Open my page']
+  };
+  const signedIn = () => Boolean(read('bc-login'));
+  const mine = () => { let list; try { list = JSON.parse(read('bc-who')); } catch {} list = (Array.isArray(list) ? list : []).map(k => PAGES[k]).filter(Boolean); return list.length ? list : [PAGES.any]; };
+  /* where the big red button leads: [address, words] */
+  const button = () => signedIn() ? [mine()[0][0], mine()[0][2]] : ['register.html', 'Get your ticket'];
+  const canRegister = () => !signedIn() || button()[0] === 'register.html';
+
+  const link = ([to, name], more = '') => `<a href="${home && to.includes('#') ? to.slice(10) : at + to}"${to === page ? ' aria-current="page"' : ''}${more}>${name}</a>`;
+  const set = on => { const nav = box.querySelector('nav'), b = box.querySelector('.open-menu'); nav.classList.toggle('shown', on); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Close' : 'Menu'; };
+  let drawn;
+  function draw() {
+    const now = signedIn() + (read('bc-who') || ''); if (now === drawn) return; drawn = now;
+    if (box) {
+      const event = [['index.html', 'Home'], ['index.html#tracks', 'Tracks'], ['index.html#timeline', 'Timeline']], rules = ['index.html#faq', 'Rules and FAQ'];
+      const links = signedIn() ? [...mine(), ...event, rules] : [...event, ['index.html#prizes', 'Prizes'], rules, ['about.html', 'About'], ['b-rig.html', 'B-RIG'], ['register.html', 'Register']];
+      box.innerHTML = `${home ? '' : `<a class="home" href="${at}index.html">Block<span>Catalyst</span></a>`}
+        <button class="open-menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+        <nav id="links" aria-label="Main">${links.map(l => link(l)).join('')}</nav>
+        ${signedIn() ? '<button class="link" id="logout" type="button" data-busy="Logging out…">Log out</button>' : link(['login.html', 'Log in'], ' id="login-link"')}`;
+    }
+    buttons();
   }
+  function buttons() {
+    const [to, words] = button();
+    document.querySelectorAll('[data-mine]').forEach(a => { a.href = to; a.textContent = words; });
+    document.querySelectorAll('[data-visitor]').forEach(a => { a.hidden = signedIn(); });
+  }
+
+  async function leave() {
+    // a page with unsaved work can say no
+    if (!dispatchEvent(new Event('leaving', { cancelable: true }))) return;
+    let token; try { token = JSON.parse(read('bc-login')).access_token; } catch {}
+    try {
+      Object.keys(localStorage).filter(k => k === 'bc-login' || k === 'bc-who' || k.startsWith('bc-project-')).forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem('bc-preview-ticket');
+    } catch {}
+    // this browser has forgotten the login already; the server is told too, without keeping anyone waiting
+    if (token) await Promise.race([new Promise(r => setTimeout(r, 800)),
+      fetch(`${CONFIG.accounts.url}/auth/v1/logout?scope=local`, { method: 'POST', keepalive: true, headers: { apikey: CONFIG.accounts.key, Authorization: `Bearer ${token}` } }).catch(() => {})]);
+    location.assign(at + 'index.html');
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('#logout')) return leave();
+    if (!box) return;
+    if (e.target.closest?.('.open-menu')) set(!box.querySelector('nav').classList.contains('shown'));
+    else if (!box.contains(e.target) || e.target.closest('nav a')) set(false);
+  });
+  box?.addEventListener('keydown', e => { if (e.key === 'Escape' && box.querySelector('nav').classList.contains('shown')) { set(false); box.querySelector('.open-menu').focus(); } });
+  draw();
+  document.addEventListener('DOMContentLoaded', buttons);
+  addEventListener('who', draw);
+  addEventListener('pageshow', draw);   // the browser's Back button can bring back an old copy of a page
+  /* logged in or out in another tab */
+  addEventListener('storage', e => {
+    if (e.key && !['bc-login', 'bc-who'].includes(e.key)) return;
+    draw();
+    if (!signedIn() && ['team.html', 'ticket.html', 'submit.html', 'admin.html', 'score.html', 'checkin.html'].includes(page)) location.replace(`login.html?next=${page}`);
+  });
+
   const skip = document.createElement('a');
   skip.className = 'skip'; skip.href = '#main'; skip.textContent = 'Skip to content';
   skip.onclick = e => {
@@ -24,4 +78,5 @@
     if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); main.scrollIntoView({ behavior: 'instant' }); }
   };
   document.body.prepend(skip);
+  return { page, button, canRegister };
 })();

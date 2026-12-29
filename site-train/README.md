@@ -23,6 +23,7 @@ Then open http://localhost:8000 from this folder.
 - `register.html`, `login.html`, `reset.html`, `ticket.html` the ticket office
 
 - `about.html`, `b-rig.html` who is behind it
+- `team.html` a student's own page after logging in: next step, journey, ticket, problem, team, notices. Which next step shows is decided in `whereNow` in `team.js`
 - `submit.html` a team's project and results
 - `admin.html`, `score.html`, `checkin.html` for admins, evaluators and check-in volunteers
 
@@ -32,6 +33,8 @@ The `-clear.png` logos have no background and are for the top of the home page; 
 The footer is repeated in `index.html`, `about.html` and `b-rig.html`: change all three.
 
 ## Accounts
+`menu.js` shows the visitor menu, or the person's own pages once they are logged in. It reads two notes in the browser: `bc-login` (the login) and `bc-who` (which pages they have). They only decide what is shown; the database checks every request.
+A button marked `data-mine` leads visitors to registration and logged-in people to their own page. `data-visitor` hides something from logged-in people.
 `account.js` is the only file that talks to the login service, and `office.js` runs the register, login, reset and ticket pages.
 - `accounts: null` in `config.js` means preview: the pages work but send nothing.
 - At `http://localhost:5184` they use the test backend. See `../backend/README.md`.

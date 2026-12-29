@@ -27,6 +27,7 @@ async function load() {
   $('rounds').querySelectorAll('form').forEach(bringBack);
 }
 /* what was typed but not saved stays on this device, and comes back with the page */
+const DRAFT = 'bc-project-';   // menu.js clears these at logout
 const unsaved = new Set(), FIELDS = ['title', 'summary', 'repo', 'video'];
 const draftKey = f => `${DRAFT}${me.team.id}-${f.dataset.round}`;
 const forget = f => { try { localStorage.removeItem(draftKey(f)); } catch {} };
@@ -41,6 +42,7 @@ $('rounds').addEventListener('input', e => {
   unsaved.add(f.dataset.round);
   try { localStorage.setItem(draftKey(f), JSON.stringify(Object.fromEntries(FIELDS.map(k => [k, f.elements[k].value])))); } catch {}
 });
+addEventListener('leaving', e => { if (unsaved.size && !confirm('Some changes are not saved. Log out and lose them?')) e.preventDefault(); else unsaved.clear(); });
 addEventListener('beforeunload', e => { if (unsaved.size) e.preventDefault(); });
 $('rounds').addEventListener('click', e => { const b = e.target.closest('[data-file]'); if (b) return openFile(b.dataset.file);
   const drop = e.target.closest('[data-drop]'); if (drop) { forget(drop.form); act(load); }

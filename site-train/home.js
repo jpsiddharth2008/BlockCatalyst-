@@ -133,7 +133,7 @@ function openBlock(i) {
   $('sheet').innerHTML = `<div class="tag"><p>Block ${b.no}</p><h2 id="card-h" tabindex="-1">${esc(b.label)}</h2><button type="button" data-close aria-label="Close">×</button></div>
     ${b.steps ? `<ol class="steps">${b.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
     <dl>${b.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : stamp}</dd></div>`).join('')}</dl>
-    ${b.ticket ? '<p class="go-row"><a class="ticket-btn" href="register.html">Get your ticket</a></p>' : ''}
+    ${b.ticket ? `<p class="go-row"><a class="ticket-btn" href="${MENU.button()[0]}">${MENU.button()[1]}</a></p>` : ''}
     <p class="codes"><span>Block in front <b>${b.prev}</b></span><span>This block <b>${b.code}</b></span></p>
     <div class="links">${i ? '<button type="button" data-go="-1">Previous block</button>' : ''}${i < BLOCKS.length - 1 ? '<button type="button" data-go="1">Next block</button>' : ''}</div>`;
   $('sheet').scrollTop = 0;
@@ -213,7 +213,7 @@ $('yard').innerHTML = tracks.map((t, i) => {
   if (!t.name) return `<div class="trk shut" ${style}><span class="num" aria-hidden="true">${i + 1}</span><div class="what"><h3>Track ${i + 1}: line under construction</h3><p>To be announced</p></div><div class="barrier" aria-hidden="true"></div></div>`;
   return `<details class="trk" id="track-${i + 1}" ${style}><summary><span class="num" aria-hidden="true">${i + 1}</span>
     <div class="what"><h3><span class="sr">Track ${i + 1}: </span>${esc(t.name)}</h3><p>${t.problems.length} problem statement${t.problems.length === 1 ? '' : 's'}. <u><span class="show">See them</span><span class="hide">Close</span></u></p></div>${yardTrain(t)}</summary>
-    <ul class="cargo">${t.problems.map(([code, title, about]) => `<li><code>${esc(code)}</code><div><strong>${esc(title)}</strong>${about ? `<p>${esc(about)}</p>` : ''}</div><a href="register.html?problem=${encodeURIComponent(code)}" aria-label="Choose ${esc(code)}">Choose this problem</a></li>`).join('')}</ul></details>`;
+    <ul class="cargo">${t.problems.map(([code, title, about]) => `<li><code>${esc(code)}</code><div><strong>${esc(title)}</strong>${about ? `<p>${esc(about)}</p>` : ''}</div>${MENU.canRegister() ? `<a href="register.html?problem=${encodeURIComponent(code)}" aria-label="Choose ${esc(code)}">Choose this problem</a>` : ''}</li>`).join('')}</ul></details>`;
 }).join('');
 
 /* timeline */

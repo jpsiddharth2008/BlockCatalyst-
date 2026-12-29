@@ -10,6 +10,7 @@ body{font:17px/1.5 Karla,system-ui,sans-serif;color:var(--ink);background:var(--
 a{color:inherit}
 img,svg{display:block}
 h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.05}
+[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ticket-btn{display:inline-block;font:400 20px/1.2 var(--slab);text-decoration:none;color:var(--cream);background:var(--red);padding:16px 26px 16px 36px;border:3px solid var(--ink);
   box-shadow:5px 5px 0 var(--ink);position:relative;transition:transform .15s,box-shadow .15s;cursor:pointer}
@@ -34,7 +35,7 @@ header.menu{min-height:62px;border-bottom:5px solid var(--gold)}
 .menu .home{padding:8px 0;font:400 26px/1.2 var(--slab);text-decoration:none}
 .menu .home span{color:#ff8f7a}
 #login-link,.menu #logout{margin-left:auto}
-.menu .link{padding:10px 0;white-space:nowrap}
+.menu .link{padding:10px 0;border:0;background:none;color:inherit;font:700 17px/1.5 Karla,sans-serif;white-space:nowrap;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .open-menu{display:none;min-width:56px;min-height:46px;border:0;background:none;color:inherit;font:700 17px Karla,sans-serif;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 @media(max-width:1120px){
   .open-menu{display:block}

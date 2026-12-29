@@ -38,24 +38,21 @@ function openFile(path) {
   act(async () => { try { const url = await ACCOUNT.fileLink(path); if (tab) { tab.opener = null; tab.location = url; } else location.href = url; } catch (e) { tab?.close(); throw e; } });
 }
 
-/* unsaved project text kept on this device by submit.js */
-const DRAFT = 'bc-project-';
-const forgetDrafts = () => { try { Object.keys(localStorage).filter(k => k.startsWith(DRAFT)).forEach(k => localStorage.removeItem(k)); } catch {} };
-$('logout').onclick = () => act(async () => { forgetDrafts(); await ACCOUNT.logOut(); go('login.html'); });
 const gate = html => { $('gate').innerHTML = html; $('gate').hidden = false; $('loading').hidden = true; };
 
 /* who may open this page. The database checks again on every request; this only shows the right screen. */
 async function enter(need) {
   if (!ACCOUNT.connected) { gate(h`<h1>Not open yet</h1><p>Accounts are not connected here, so there is nothing to show.</p>`); return null; }
-  if (!await ACCOUNT.signedIn()) { go('login.html'); return null; }
+  if (!await ACCOUNT.signedIn()) { go(`login.html?next=${MENU.page}`); return null; }
   const me = await ACCOUNT.home(), is = r => me.roles.includes(r);
-  $('logout').hidden = false;
-  const pages = [is('admin') && ['admin.html', 'Admin'], is('evaluator') && ['score.html', 'Judge'], (is('volunteer') || is('admin')) && ['checkin.html', 'Check-in'], me.team && ['ticket.html', 'Our ticket']];
-  $('other').innerHTML = h`${pages.filter(p => p && !location.pathname.endsWith(p[0])).map(([to, name]) => h`<a href="${to}">${name}</a>`)}`;
+  if ($('logout')) $('logout').hidden = false;
+  const pages = [is('admin') && ['admin.html', 'Admin'], is('evaluator') && ['score.html', 'Judge'], (is('volunteer') || is('admin')) && ['checkin.html', 'Check-in'], me.team && ['team.html', 'My team']];
+  if ($('other')) $('other').innerHTML = h`${pages.filter(p => p && !location.pathname.endsWith(p[0])).map(([to, name]) => h`<a href="${to}">${name}</a>`)}`;
+  if (need === 'team' && !me.team && MENU.page === 'team.html') { go('register.html'); return null; }
   const allowed = need === 'team' ? me.team : need === 'volunteer' ? is('volunteer') || is('admin') : is(need);
   if (!allowed) {
     gate(need === 'team' ? h`<h1>No team yet</h1><p>Register your team first.</p><p class="end"><a class="ticket-btn" href="register.html">Get your ticket</a></p>`
-      : h`<h1>This page is not yours</h1><p>It is for ${{ admin: 'admins', evaluator: 'evaluators', volunteer: 'check-in volunteers' }[need]}. If that is you, ask an admin to give you the role.</p><p class="end"><a class="ticket-btn" href="ticket.html">Our ticket</a></p>`);
+      : h`<h1>This page is not yours</h1><p>It is for ${{ admin: 'admins', evaluator: 'judges', volunteer: 'check-in volunteers' }[need]}. If that is you, ask an admin to give you the role.</p><p class="end"><a class="ticket-btn" href="${MENU.button()[0]}">${MENU.button()[1]}</a></p>`);
     return null;
   }
   if (need === 'admin' || (need === 'volunteer' && !is('volunteer'))) await authenticator();

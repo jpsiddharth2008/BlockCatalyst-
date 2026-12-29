@@ -3,10 +3,13 @@ const ACCOUNT = (() => {
   const page = location.pathname.split('/').pop();
   const bar = document.createElement('div'); bar.className = 'sample';
   bar.innerHTML = '<p><b>Sample.</b> The teams, dates and scores here are made up. Nothing is saved.' + (page === 'checkin.html' ? ' Press Find team.' : '') + '</p>'
-    + [['admin.html', 'Admin'], ['score.html', 'Judge'], ['checkin.html', 'Check-in'], ['submit.html', 'Student results']].map(([to, name]) => `<a href="${to}"${to === page ? ' aria-current="page"' : ''}>${name}</a>`).join('');
+    + [['admin.html', 'Admin'], ['score.html', 'Judge'], ['checkin.html', 'Check-in'], ['team.html', 'My team'], ['submit.html', 'Student results']].map(([to, name]) => `<a href="${to}"${to === page ? ' aria-current="page"' : ''}>${name}</a>`).join('');
   document.body.prepend(bar);
   const code = document.getElementById('short'); if (code) code.value = 'SAMPLE12';
   addEventListener('beforeunload', e => e.stopImmediatePropagation());   // nothing here can be lost
+
+  // pages that have no sample
+  addEventListener('click', e => { const a = e.target.closest('main a[href^="register.html"]'); if (a) { e.preventDefault(); alert('This is a sample page. Registration opens from the start page.'); } });
 
   const ago = hours => new Date(Date.now() - hours * 36e5).toISOString();
   const tracks = CONFIG.tracks.filter(t => t.name).map((t, i) => ({ id: i + 1, name: t.name, color: t.color, dark: t.dark, is_active: true }));
@@ -61,8 +64,8 @@ const ACCOUNT = (() => {
   const stop = async () => { throw new Error('This is a sample page, so nothing was changed.'); };
   const best = [...board].sort((a, b) => a.place - b.place)[0];
   return {
-    connected: true, test: true, signedIn: async () => true, codeStep: async () => 'done', logOut: async () => {},
-    home: async () => ({ roles: ['admin', 'evaluator', 'volunteer'], profile: { full_name: 'Sample' }, team: best }),
+    connected: true, test: true, signedIn: async () => true, codeStep: async () => 'done',
+    home: async () => ({ roles: ['admin', 'evaluator', 'volunteer'], profile: { full_name: 'Sample Student' }, team: { ...best, can_change: false }, ticket: 'sample00-0000-4000-8000-000000000000' }),
     call: async (name, details = {}) => READ[name] ? structuredClone(READ[name](details)) : stop(),
     list: async (table, order, match = {}) => structuredClone(TABLES[table].filter(r => Object.entries(match).every(([k, v]) => r[k] === v))),
     notices: async () => news, save: stop, remove: stop, upload: stop, restore: stop, dropFile: stop, fileLink: stop,

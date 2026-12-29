@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My team · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css?v=835a9ca6">
+<link rel="stylesheet" href="staff.css?v=464ab621">
+</head>
+<body>
+<header class="menu" id="menu"></header>
+<script src="menu.js?v=80b39f72"></script>
+<p class="loading" id="loading" role="status">Loading your team…</p>
+<main class="gate sheet" id="gate" hidden></main>
+<main class="myteam" id="inside" hidden>
+  <div class="arrived" id="arrived" role="status" tabindex="-1" hidden><h2 id="arrived-title"></h2><p id="arrived-text"></p></div>
+  <div id="view"></div>
+  <details class="leaving" id="leaving" hidden><summary>We cannot take part</summary><p>You can withdraw your team while registration is open.</p><p class="end"><button type="button" class="plain" id="leave">Withdraw our team</button></p></details>
+</main>
+<dialog id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title"></h2>
+  <p>Your ticket and its check-in code stop working at once, and your place is free for another team.</p>
+  <p id="ask-undo"></p>
+  <div class="end"><button type="button" class="ticket-btn" id="stay">Keep our team</button><button type="button" class="plain danger" id="withdraw" data-busy="Withdrawing…">Withdraw the team</button></div>
+  <p id="ask-problem" class="error" role="alert"></p>
+</dialog>
+<p id="say" role="status"></p>
+<script src="config.js?v=d0610119"></script>
+<script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
+<script src="assets/vendor/qrcode.js?v=79ec86f8"></script>
+<script src="account.js?v=a6233c91"></script>
+<script src="forms.js?v=96cb6eaa"></script>
+<script src="staff.js?v=8e6cb821"></script>
+<script src="live.js?v=381b28f6" data-then="team.js?v=b87b6190"></script>
+</body>
+</html>

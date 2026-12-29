@@ -69,9 +69,7 @@ const onSubmit = (form, task) => form.addEventListener('submit', e => { e.preven
 
 const saved = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const go = url => location.replace(url);
-if ($('logout')) $('logout').onclick = () => act(async () => { await ACCOUNT.logOut(); try { sessionStorage.removeItem(KEY); } catch {} go('login.html'); });
-function showLogout() { $('logout').hidden = false; $('login-link').hidden = true; }
-if ($('google') && ACCOUNT.google) { $('google').hidden = false; $('google').onclick = () => act(() => ACCOUNT.withGoogle(page === 'register' ? 'register.html' + location.search : 'ticket.html')); }
+if ($('google') && ACCOUNT.google) { $('google').hidden = false; $('google').onclick = () => act(() => ACCOUNT.withGoogle(page === 'register' ? 'register.html' + location.search : 'team.html')); }
 
 if (page === 'register') {
   const STEPS = ['account', 'you', 'crew', 'idea', 'check'], problem = $('problem');
@@ -168,7 +166,7 @@ if (page === 'register') {
   onSubmit($('idea'), async () => show('check', true));
 
   onSubmit($('check'), async () => {
-    if (ACCOUNT.connected) { await ACCOUNT.saveTeam(read()); try { sessionStorage.removeItem(KEY); } catch {} return go(`ticket.html?${editing ? 'saved' : 'new'}`); }
+    if (ACCOUNT.connected) { await ACCOUNT.saveTeam(read()); try { sessionStorage.removeItem(KEY); } catch {} return go(`team.html?${editing ? 'saved' : 'new'}`); }
     keep();
     document.querySelector('.ticket').classList.add('punched');
     $('result').classList.remove('bad');
@@ -179,11 +177,11 @@ if (page === 'register') {
   if (!ACCOUNT.connected) { start(saved()); show('account'); }
   else act(async () => {
     if (!await ACCOUNT.signedIn()) { start(saved()); show('account'); if (ACCOUNT.linkProblem) say(ACCOUNT.linkProblem + ' Fill in your email and password again.'); return; }
-    showLogout();
+   
     const me = await ACCOUNT.home();
     if (me.team_size !== size) { size = me.team_size; drawPeople(); }
     if (me.team) {
-      if (!editing || !me.team.can_change) return go('ticket.html');
+      if (!editing || !me.team.can_change) return go('team.html');
       $('title').textContent = 'Change your team'; $('finish').textContent = 'Save changes'; $('finish').dataset.busy = 'Saving…'; $('leave-edit').hidden = false;
       $('check-note').textContent = 'Changes to the team and idea are kept when you press Save changes.';
       if (me.team.members.length > size) say(`A team has ${size} members now, so only the first ${size} are shown.`);
@@ -198,7 +196,7 @@ if (page === 'register') {
     if (!staff && !me.registration_open) { $('notice').hidden = false; $('notice').textContent = 'Registration is not open right now, so a team cannot be registered.'; }
     else if (me.cancelled) {
       $('notice').hidden = false; $('notice').textContent = me.can_restore ? `You withdrew your team ${me.cancelled}. ` : `Your team ${me.cancelled} was cancelled. You can register again.`;
-      if (me.can_restore) $('notice').append(make('button', 'Bring it back', { type: 'button', className: 'link', onclick: () => act(async () => { await ACCOUNT.restore(); go('ticket.html?back'); }) }));
+      if (me.can_restore) $('notice').append(make('button', 'Bring it back', { type: 'button', className: 'link', onclick: () => act(async () => { await ACCOUNT.restore(); go('team.html?back'); }) }));
     }
     show(me.profile ? 'crew' : 'you'); refresh();
   });
@@ -206,12 +204,13 @@ if (page === 'register') {
 }
 
 if (page === 'login') {
+  const wanted = new URLSearchParams(location.search).get('next');   // landing() accepts only the person's own pages
   onSubmit($('login'), async () => {
     if (!ACCOUNT.connected) return say('Accounts are not open yet. Nothing was sent.');
     await ACCOUNT.logIn($('email').value.trim(), $('password').value);
-    go(await ACCOUNT.landing());
+    go(await ACCOUNT.landing(wanted));
   });
-  if (ACCOUNT.connected) act(async () => { if (await ACCOUNT.signedIn()) go(await ACCOUNT.landing()); });
+  if (ACCOUNT.connected) act(async () => { if (await ACCOUNT.signedIn()) go(await ACCOUNT.landing(wanted)); });
 }
 
 if (page === 'reset') {
@@ -245,17 +244,8 @@ if (page === 'ticket') {
     facts({ name: me.profile?.full_name, team: `${team.name} (Team ${team.number})`, problem: team.problem_code });
     $('m-status-label').hidden = $('m-status').hidden = false;
     $('m-status').textContent = STATUS[team.status];
-    $('m-go').parentElement.hidden = true; $('crew').hidden = false;
+    $('m-go').parentElement.hidden = true; $('back').hidden = false;
     $('needs').textContent = team.status === 'waitlisted' ? 'Every place is taken for now. This page will show your ticket if one opens.' : 'Show this code at the check-in desk. One code covers your whole team.';
-    $('members').replaceChildren(...team.members.map(m => {
-      const li = document.createElement('li'), who = document.createElement('span'), what = document.createElement('small');
-      who.textContent = m.name; what.textContent = `${m.roll_number}, ${m.department}, year ${m.year}${m.checked_in_at ? ', checked in' : ''}`;
-      li.append(who, what); return li;
-    }));
-    $('m-abstract').textContent = team.abstract;
-    $('changes').hidden = !team.can_change; $('leaving').hidden = !team.can_change;
-    $('sure-title').textContent = `Withdraw ${team.name}?`;
-    $('sure-undo').textContent = team.can_undo ? 'You can bring the team back while registration is open, if its name and members are still free.' : 'Registration has closed, so this cannot be undone.';
     $('qr').hidden = !me.ticket; $('barcode').hidden = Boolean(me.ticket);
     if (me.ticket) {
       const code = qrcode(0, 'M'); code.addData(me.ticket); code.make();
@@ -263,48 +253,22 @@ if (page === 'ticket') {
       $('qr').firstElementChild.setAttribute('role', 'img'); $('qr').firstElementChild.setAttribute('aria-label', 'Your check-in code');
       $('short').textContent = (me.ticket.slice(0, 4) + ' ' + me.ticket.slice(4, 8)).toUpperCase();
     }
-    $('project').hidden = team.status !== 'confirmed';
-    $('checkin').hidden = !me.roles.includes('volunteer');
     $('mark').hidden = true;
     document.querySelector('.ticket').classList.toggle('punched', team.status === 'confirmed');
   }
   const load = async () => {
     const me = await ACCOUNT.home();
     if (!me.team) return go('register.html');
-    draw(me); arrive(me.team);
+    draw(me);
   };
-  /* said once, right after registering or changing something */
-  function arrive(team) {
-    const how = location.search.slice(1); if (!how) return;
-    const wait = team.status === 'waitlisted';
-    const [title, text] = { new: wait ? ['Your team is on the waiting list', 'Every place is taken for now. This page will show your ticket if one opens.'] : ['Your team is registered', 'Keep the square code on this page for check-in. News for teams appears on the notice board here.'],
-      saved: ['Your changes are saved', ''], back: wait ? ['Your team is on the waiting list', 'Its place was taken in the meantime.'] : ['Your team is back', 'Your ticket has a new code, so use the one on this page.'] }[how] || [];
-    history.replaceState(null, '', location.pathname);
-    if (!title) return;
-    $('arrived-title').textContent = title; $('arrived-text').textContent = text; $('arrived').hidden = false; $('arrived').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' });
-  }
-  const notices = async () => {
-    const list = (await ACCOUNT.notices()).filter(n => n.audience !== 'evaluators');
-    $('notices').hidden = !list.length;
-    $('notice-list').replaceChildren(...list.map(n => {
-      const li = document.createElement('li'), title = document.createElement('b'), when = document.createElement('small'), body = document.createElement('p');
-      title.textContent = n.title; when.textContent = new Date(n.published_at).toLocaleDateString(undefined, { dateStyle: 'medium' }); body.textContent = n.body;
-      li.append(title, when, body); return li;
-    }));
-  };
-
   if (!ACCOUNT.connected) {
     const d = saved();
     facts(d); loaded(); document.querySelector('.ticket').classList.remove('waiting');
     if (d.name) { $('m-go').textContent = 'Change my ticket'; document.querySelector('.ticket').classList.add('punched'); }
   } else {
     facts({}); $('m-go').parentElement.hidden = true;
-    const sure = $('sure');
-    $('leave').onclick = () => { $('sure-problem').textContent = ''; sure.showModal(); $('stay').focus(); };
-    $('stay').onclick = () => sure.close();
-    $('withdraw').onclick = () => act(async () => { try { await ACCOUNT.withdraw(); go('register.html'); } catch (e) { $('sure-problem').textContent = e.message; } });
-    act(async () => { if (!await ACCOUNT.signedIn()) return go('login.html'); showLogout(); await load(); await notices(); });
+    act(async () => { if (!await ACCOUNT.signedIn()) return go('login.html?next=ticket.html'); await load(); });
     // an organiser may have changed something while this page was in the background
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('crew').hidden) act(load); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('back').hidden) act(load); });
   }
 }
