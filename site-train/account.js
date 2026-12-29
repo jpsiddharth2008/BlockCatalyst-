@@ -51,6 +51,8 @@ const ACCOUNT = (() => {
     const me = await call('my_home'), is = r => me.roles.includes(r), staff = is('admin') || is('evaluator');
     const team = me.team ? ['team', 'ticket', 'project'] : [];
     const pages = [...(is('admin') ? ['admin'] : []), ...(is('evaluator') && me.profile ? ['judge'] : []), ...(staff ? [] : team), ...(is('volunteer') || is('admin') ? ['checkin'] : []), ...(staff ? team : [])];
+    // which login pages are theirs. A judge who has not filled in their own details yet still logs in as a judge.
+    me.logins = [...(is('admin') ? ['admin'] : []), ...(is('evaluator') ? ['judge'] : []), ...(is('volunteer') || is('admin') ? ['volunteer'] : []), ...(me.team || !me.roles.length ? ['student'] : [])];
     me.pages = pages.length ? pages : ['register'];
     note(me.pages); return me;
   }
@@ -63,6 +65,7 @@ const ACCOUNT = (() => {
     async resend(email, next) { ok(await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: page(next) } })); },
     async withGoogle(next) { ok(await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: page(next) } })); },
     async logIn(email, password) { ok(await db.auth.signInWithPassword({ email, password })); },
+    async logOut() { await db.auth.signOut({ scope: 'local' }); note(null); },
     async sendReset(email) { ok(await db.auth.resetPasswordForEmail(email, { redirectTo: page('reset.html') })); },
     async setPassword(password) { ok(await db.auth.updateUser({ password })); },
 
@@ -72,10 +75,10 @@ const ACCOUNT = (() => {
     withdraw: () => call('withdraw_team'),
     restore: () => call('restore_team'),
 
-    /* where to go after logging in: the page they asked for if it is theirs, or their own first page */
-    async landing(wanted) {
-      const files = (await home()).pages.map(p => FILES[p]);
-      return files.includes(wanted) ? wanted : files[0];
+    /* where to go after logging in: the page they asked for if it is theirs, then the one their login page is for, then their own first page */
+    async landing(wanted, login) {
+      const files = (await home()).pages.map(p => FILES[p]), usual = { admin: 'admin.html', judge: 'score.html', volunteer: 'checkin.html', student: 'team.html' }[login];
+      return [wanted, usual].find(f => files.includes(f)) || files[0];
     },
     async notices() { return ok(await db.from('announcements').select('id, title, body, audience, published_at').lte('published_at', new Date().toISOString()).order('published_at', { ascending: false }).limit(20)); },
 

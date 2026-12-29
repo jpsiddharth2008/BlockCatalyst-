@@ -11,6 +11,8 @@ const MENU = (() => {
     team: ['team.html', 'My team', 'Open my team page'], ticket: ['ticket.html', 'Our ticket'], project: ['submit.html', 'Project'],
     register: ['register.html', 'Finish registering', 'Finish registering'], any: ['login.html', 'My page', 'Open my page']
   };
+  /* each kind of person has their own login page. This is the one for a private page. */
+  const loginFor = file => ({ 'admin.html': 'admin-login.html', 'score.html': 'judge-login.html', 'checkin.html': 'volunteer-login.html' }[file] || 'login.html') + '?next=' + file;
   const signedIn = () => Boolean(read('bc-login'));
   const mine = () => { let list; try { list = JSON.parse(read('bc-who')); } catch {} list = (Array.isArray(list) ? list : []).map(k => PAGES[k]).filter(Boolean); return list.length ? list : [PAGES.any]; };
   /* where the big red button leads: [address, words] */
@@ -67,7 +69,7 @@ const MENU = (() => {
   addEventListener('storage', e => {
     if (e.key && !['bc-login', 'bc-who'].includes(e.key)) return;
     draw();
-    if (!signedIn() && ['team.html', 'ticket.html', 'submit.html', 'admin.html', 'score.html', 'checkin.html'].includes(page)) location.replace(`login.html?next=${page}`);
+    if (!signedIn() && ['team.html', 'ticket.html', 'submit.html', 'admin.html', 'score.html', 'checkin.html'].includes(page)) location.replace(loginFor(page));
   });
 
   const skip = document.createElement('a');
@@ -78,5 +80,5 @@ const MENU = (() => {
     if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); main.scrollIntoView({ behavior: 'instant' }); }
   };
   document.body.prepend(skip);
-  return { page, button, canRegister };
+  return { page, button, canRegister, loginFor };
 })();

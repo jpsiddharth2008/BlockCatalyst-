@@ -22,6 +22,7 @@ Then open http://localhost:8000 from this folder.
 - `index.html` the journey: hero with the 7-block train, telegram, rail yard, timeline, prizes, venue, sponsors, FAQ
 - `register.html`, `login.html`, `reset.html`, `ticket.html` the ticket office
 
+- `login.html` is for students; `judge-login.html`, `volunteer-login.html` and `admin-login.html` for the others. They are the same page with other words and another `data-for`, so change all four together
 - `about.html`, `b-rig.html` who is behind it
 - `team.html` a student's own page after logging in: next step, journey, ticket, problem, team, notices. Which next step shows is decided in `whereNow` in `team.js`
 - `submit.html` a team's project and results

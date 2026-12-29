@@ -43,7 +43,7 @@ const gate = html => { $('gate').innerHTML = html; $('gate').hidden = false; $('
 /* who may open this page. The database checks again on every request; this only shows the right screen. */
 async function enter(need) {
   if (!ACCOUNT.connected) { gate(h`<h1>Not open yet</h1><p>Accounts are not connected here, so there is nothing to show.</p>`); return null; }
-  if (!await ACCOUNT.signedIn()) { go(`login.html?next=${MENU.page}`); return null; }
+  if (!await ACCOUNT.signedIn()) { go(MENU.loginFor(MENU.page)); return null; }
   const me = await ACCOUNT.home(), is = r => me.roles.includes(r);
   if ($('logout')) $('logout').hidden = false;
   const pages = [is('admin') && ['admin.html', 'Admin'], is('evaluator') && ['score.html', 'Judge'], (is('volunteer') || is('admin')) && ['checkin.html', 'Check-in'], me.team && ['team.html', 'My team']];

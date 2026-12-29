@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volunteer log in · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css?v=835a9ca6">
+<link rel="stylesheet" href="office.css?v=6fd508f9">
+</head>
+<body data-page="login" data-for="volunteer">
+<header class="menu" id="menu"></header>
+<script src="menu.js?v=e59190e0"></script>
+<main>
+<p class="notice" id="notice" hidden></p>
+<div class="shadow small"><div class="ticket">
+  <form id="login" novalidate>
+    <h1>Volunteer log in</h1>
+    <p class="sub">Check teams in at the desk.</p>
+    <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+    <p class="field"><label for="password">Password</label><span class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
+    <div class="end"><button class="ticket-btn" data-busy="Logging in…">Log in</button><a href="reset.html">Forgot password?</a></div>
+    <p class="sub">No account yet? <a href="register.html">Create one</a>, then ask an admin to make you a volunteer.</p>
+    <p class="sub">Not a volunteer? <a href="login.html">Student</a>, <a href="judge-login.html">judge</a> or <a href="admin-login.html">admin</a> log in</p>
+    <p id="result" role="status"></p>
+  </form>
+  <aside class="stub" aria-hidden="true"><p class="stub-top">Volunteer pass</p>
+    <svg viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><circle cx="60" cy="60" r="55"/><path d="M50 26h20M54 26v22L34 82q-4 9 6 9h40q10 0 6-9L66 48V26"/><path d="M42 70h36"/></g></svg>
+    <div class="barcode"></div></aside>
+</div></div>
+</main>
+<script src="config.js?v=d0610119"></script>
+<script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
+<script src="account.js?v=b44f5ced"></script>
+<script src="forms.js?v=96cb6eaa"></script>
+<script src="live.js?v=381b28f6" data-then="office.js?v=f7029eb8"></script>
+</body>
+</html>

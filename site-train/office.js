@@ -204,16 +204,31 @@ if (page === 'register') {
 }
 
 if (page === 'login') {
+  // student, judge, volunteer and admin each have a page. The database, not the page, decides what an account may do.
+  const as = document.body.dataset.for, LOGINS = { student: ['login.html', 'a student'], judge: ['judge-login.html', 'a judge'], volunteer: ['volunteer-login.html', 'a volunteer'], admin: ['admin-login.html', 'an admin'] };
+  const answer = (text, to, words) => { say(text); $('result').append(Object.assign(document.createElement('a'), { href: to, textContent: words })); };
   const wanted = new URLSearchParams(location.search).get('next');   // landing() accepts only the person's own pages
   onSubmit($('login'), async () => {
     if (!ACCOUNT.connected) return say('Accounts are not open yet. Nothing was sent.');
     await ACCOUNT.logIn($('email').value.trim(), $('password').value);
-    go(await ACCOUNT.landing(wanted));
+    const me = await ACCOUNT.home();
+    if (me.logins.includes(as)) return go(await ACCOUNT.landing(wanted, as));
+    // a right password on the wrong page: nobody stays logged in, and the way to the right page is shown
+    await ACCOUNT.logOut();
+    $('password').value = '';
+    answer(`This is not ${LOGINS[as][1]} account. `, LOGINS[me.logins[0]][0], `Go to ${me.logins[0]} log in`);
   });
-  if (ACCOUNT.connected) act(async () => { if (await ACCOUNT.signedIn()) go(await ACCOUNT.landing(wanted)); });
+  if (ACCOUNT.connected) act(async () => {
+    if (!await ACCOUNT.signedIn()) return;
+    const me = await ACCOUNT.home();
+    if (me.logins.includes(as)) return go(await ACCOUNT.landing(wanted, as));
+    answer(`You are logged in as ${LOGINS[me.logins[0]][1]} now. Log in here to switch, or `, MENU.button()[0], MENU.button()[1].toLowerCase());
+  });
 }
 
 if (page === 'reset') {
+  const from = document.referrer.match(/\/((judge|volunteer|admin)-login\.html)/);   // back to the login page they came from
+  if (from) document.querySelector('#ask a').href = from[1];
   onSubmit($('ask'), async () => {
     if (!ACCOUNT.connected) return say('Accounts are not open yet. Nothing was sent.');
     await ACCOUNT.sendReset($('email').value.trim());
@@ -267,7 +282,7 @@ if (page === 'ticket') {
     if (d.name) { $('m-go').textContent = 'Change my ticket'; document.querySelector('.ticket').classList.add('punched'); }
   } else {
     facts({}); $('m-go').parentElement.hidden = true;
-    act(async () => { if (!await ACCOUNT.signedIn()) return go('login.html?next=ticket.html'); await load(); });
+    act(async () => { if (!await ACCOUNT.signedIn()) return go(MENU.loginFor('ticket.html')); await load(); });
     // an organiser may have changed something while this page was in the background
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('back').hidden) act(load); });
   }

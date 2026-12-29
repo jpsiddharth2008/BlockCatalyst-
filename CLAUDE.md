@@ -21,6 +21,7 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 - Footer: white strip of logos (Amrita, B-RIG, TIFAC, IIC, CybeReach, WiCyS), links, copyright. About links to Amrita, CybeReach, WiCyS and B-RIG.
 - `site-train/menu.js` is the one main menu for every public page, and `forms.js` the one place for form messages and button texts; change them there only. The site says "judge"; the database keeps the word evaluator.
 - 29 Dec 2026: the site has two sides. Public pages for everyone, and a personal "My team" page (`team.html`) students land on after login. Login is remembered on every page. Home stays open to logged-in people, with a changed menu and button. The ticket page holds only the ticket.
+- 29 Dec 2026: the user asked for a separate login page for each role: `login.html` (students), `judge-login.html`, `volunteer-login.html`, `admin-login.html`. An account on the wrong page is not logged in and gets a link to its own page.
 - Admin, evaluator, check-in and project pages are built and connected to the test backend.
 - `demo/` holds sample copies of the admin, judge, check-in, My team, ticket and results pages with made-up data and no login, for showing people. Never upload it with the site; the real pages keep their login. After changing anything in `site-train/`, run `python stamp.py`: it updates the `?v=` codes on style and script links (browsers otherwise mix old saved files with new pages) and remakes the demo pages.
 - The `backend` branch is not merged into `main` until the user says so.

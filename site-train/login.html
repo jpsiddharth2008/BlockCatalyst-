@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Log in · BlockCatalyst</title>
+<title>Student log in · BlockCatalyst</title>
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="base.css?v=835a9ca6">
 <link rel="stylesheet" href="office.css?v=6fd508f9">
 </head>
-<body data-page="login">
+<body data-page="login" data-for="student">
 <header class="menu" id="menu"></header>
-<script src="menu.js?v=80b39f72"></script>
+<script src="menu.js?v=e59190e0"></script>
 <main>
 <p class="notice" id="notice" hidden></p>
 <div class="shadow small"><div class="ticket">
   <form id="login" novalidate>
-    <h1>Log in</h1>
+    <h1>Student log in</h1>
     <p class="sub">See your ticket, your team and your project.</p>
     <button type="button" class="plain wide" id="google" hidden>Continue with Google</button>
     <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
     <p class="field"><label for="password">Password</label><span class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
     <div class="end"><button class="ticket-btn" data-busy="Logging in…">Log in</button><a href="reset.html">Forgot password?</a></div>
     <p class="sub">No ticket yet? <a href="register.html">Register your team</a></p>
+    <p class="sub">Not a student? <a href="judge-login.html">Judge</a>, <a href="volunteer-login.html">volunteer</a> or <a href="admin-login.html">admin</a> log in</p>
     <p id="result" role="status"></p>
   </form>
   <aside class="stub" aria-hidden="true"><p class="stub-top">Return ticket</p>
@@ -31,8 +32,8 @@
 </main>
 <script src="config.js?v=d0610119"></script>
 <script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
-<script src="account.js?v=a6233c91"></script>
+<script src="account.js?v=b44f5ced"></script>
 <script src="forms.js?v=96cb6eaa"></script>
-<script src="live.js?v=381b28f6" data-then="office.js?v=5f974549"></script>
+<script src="live.js?v=381b28f6" data-then="office.js?v=f7029eb8"></script>
 </body>
 </html>
