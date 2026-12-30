@@ -58,13 +58,12 @@ On your own computer, `make-admin.js` does the same. The next time they log in, 
 - One contact person signs up and registers all 4 members. The members need no accounts.
 - A roll number can be in only one team.
 - Admins can add and edit teams. If an admin adds one, it goes to whoever signs up with its contact email.
-- One ticket covers the team. Volunteers tick each member who has arrived.
+- One ticket covers the team. Volunteers scan it, or type the 8 characters under the code, then tick each member who has arrived. Browsers allow the camera only on the https site, or at `localhost`.
 - Evaluators see a team number, not names. Everyone is from Amrita, so evaluators step aside themselves when they know a team.
 
 ## Not built yet
 - Sending the emails in `email_queue` (team confirmed, results out). It needs the email service to be chosen.
 - Google sign-in and CAPTCHA. Both need keys from the real project.
-- Scanning tickets on iPhones and most computers. There, volunteers type the 8 characters under the code.
 
 ## Before going live
 1. Ask the college whether student data may be stored outside its servers, and in which country. The plan is Supabase in Mumbai.

@@ -1,21 +1,38 @@
 // The check-in desk: scan a team's ticket, or type its short code, then tick who has arrived.
 let ticket = '', stream = null, looking = false;
-const canScan = 'BarcodeDetector' in window && Boolean(navigator.mediaDevices?.getUserMedia);
+const canScan = Boolean(navigator.mediaDevices?.getUserMedia);   // browsers offer the camera only on https pages and on this computer
 
 function stop() { looking = false; stream?.getTracks().forEach(t => t.stop()); stream = null; $('eye').hidden = true; $('camera').textContent = 'Scan a ticket'; }
 async function start() {
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
-  catch { throw new Error('The camera is blocked. Allow it for this page, or type the code.'); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }); }
+  catch (e) { throw new Error(e.name === 'NotFoundError' ? 'No camera was found. Type the code instead.' : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it, or type the code.' : 'The camera is blocked. Allow it for this page, or type the code.'); }
+  $('video').classList.toggle('mirror', stream.getVideoTracks()[0].getSettings().facingMode !== 'environment');   // a camera facing you is easier to aim as a mirror
   $('video').srcObject = stream; $('eye').hidden = false; await $('video').play();
   $('camera').textContent = 'Stop the camera'; $('camera-note').textContent = 'Hold the ticket’s square code in front of the camera.';
-  const reader = new BarcodeDetector({ formats: ['qr_code'] }); looking = true;
+  looking = true;
   const look = async () => {
+    const code = looking && await read($('video')).catch(() => '');
     if (!looking) return;
-    const [code] = await reader.detect($('video')).catch(() => []);
-    if (code && looking) { stop(); $('camera-note').textContent = ''; act(() => find(code.rawValue)); return; }
-    setTimeout(look, 200);
+    if (/^[0-9a-z-]{32,36}$/i.test(code)) { stop(); $('camera-note').textContent = ''; act(() => find(code)); return; }
+    if (code) $('camera-note').textContent = 'That is not a BlockCatalyst ticket. Try the code on the team’s ticket page.';
+    setTimeout(look, 80);
   };
   look();
+}
+/* Android phones have a reader built in. jsQR does it everywhere else. Both work on this device, so nothing from the camera is sent anywhere. */
+let own = null, turn = 0;
+if ('BarcodeDetector' in window) BarcodeDetector.getSupportedFormats().then(f => { if (f.includes('qr_code')) own = new BarcodeDetector({ formats: ['qr_code'] }); }).catch(() => {});
+const LOOKS = [[.75, 0], [.5, 0], [.85, 9], [.6, -9], [1, 0], [.75, 18], [.6, -16], [.45, 0]];   // size, degrees
+const paper = document.createElement('canvas'), pen = paper.getContext('2d', { willReadFrequently: true });
+async function read(video) {
+  if (!video.videoWidth) return '';
+  if (own) try { return (await own.detect(video))[0]?.rawValue || ''; } catch { own = null; }
+  // jsQR misses some codes at one size or angle, so each look differs a little. Drawing twice, one dot apart, softens camera grain, which it reads badly and slowly.
+  const [size, angle] = LOOKS[turn++ % LOOKS.length], fit = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight)) * size;
+  const w = paper.width = Math.round(video.videoWidth * fit), h = paper.height = Math.round(video.videoHeight * fit);
+  pen.translate(w / 2, h / 2); pen.rotate(angle * Math.PI / 180);
+  pen.drawImage(video, -w / 2, -h / 2, w, h); pen.globalAlpha = .5; pen.drawImage(video, 1 - w / 2, 1 - h / 2, w, h);
+  return jsQR(pen.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' })?.data || '';
 }
 async function find(code) { const t = await ACCOUNT.call('check_in', { p_token: code }); ticket = code; draw(t); $('found').scrollIntoView({ block: 'nearest' }); }
 function draw(t) {
@@ -36,5 +53,5 @@ $('found').addEventListener('submit', e => {
 });
 $('found').addEventListener('click', e => { if (e.target.id === 'next') { say(''); $('found').hidden = true; $('scan').hidden = false; if (canScan) act(start); else $('short').focus(); } });
 addEventListener('pagehide', stop);
-if (!canScan) { $('camera').hidden = true; $('camera-note').textContent = 'This browser cannot scan codes. Use Chrome on an Android phone, or type the code.'; }
+if (!canScan) { $('camera').hidden = true; $('camera-note').textContent = 'The camera works only on the secure (https) site. Type the code instead.'; }
 act(async () => { await enter('volunteer'); $('loading').hidden = true; });
