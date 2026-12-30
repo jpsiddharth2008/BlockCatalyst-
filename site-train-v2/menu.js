@@ -4,7 +4,7 @@
 const MENU = (() => {
   const page = location.pathname.split('/').pop() || 'index.html', home = page === 'index.html', box = document.getElementById('menu');
   // the sample pages in demo/ use this file from another folder
-  const at = new URL('.', document.currentScript.src).href === new URL('.', location.href).href ? '' : '../site-train/';
+  const at = new URL('.', document.currentScript.src).href === new URL('.', location.href).href ? '' : '../site-train-v2/';
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const PAGES = {
     admin: ['admin.html', 'Admin', 'Open admin'], judge: ['score.html', 'Judging', 'Open judging'], checkin: ['checkin.html', 'Check-in', 'Open check-in'],

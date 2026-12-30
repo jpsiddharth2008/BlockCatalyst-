@@ -1,4 +1,4 @@
-# BlockCatalyst train site, new version
+# BlockCatalyst train site
 
 Plain HTML, CSS and JavaScript. No build step.
 

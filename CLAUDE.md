@@ -4,7 +4,7 @@ Organised by the Blockchain Research Interest Group (RIG). Hosted by Amrita Vish
 Use the `themed-event-site` skill.
 
 ## Status (26 Dec 2026)
-`site-train/` is the main site and the one that will be used for the hackathon. The hexagon design is kept as a separate design in `D:\UID\blockcatalyst-rig\`; the user wants the two in different folders, so never put it in here. The user had the earlier sites (`site/` to `site-v6/`) and `designs/` removed. Not deployed yet.
+`site-train-v2/` is the main site and the one that will be used for the hackathon (the user chose it on 30 Dec 2026). `site-train/` is the earlier version, kept untouched as a backup: do not change or delete it. Notes below that say `site-train/` describe the shared design and now apply to `site-train-v2/`, except where "Main version" says otherwise. The hexagon design is kept as a separate design in `D:\UID\blockcatalyst-rig\`; the user wants the two in different folders, so never put it in here. The user had the earlier sites (`site/` to `site-v6/`) and `designs/` removed. Not deployed yet.
 From those earlier rounds, the team found heavily animated versions too busy: keep motion calm, and do not brand every section as RIG (RIG is a host; there are other sponsors).
 
 ## Train site (25 Dec 2026)
@@ -27,8 +27,8 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 - `demo/` holds sample copies of the admin, judge, check-in, My team, ticket and results pages with made-up data and no login, for showing people. Never upload it with the site; the real pages keep their login. After changing anything in `site-train/`, run `python stamp.py`: it updates the `?v=` codes on style and script links (browsers otherwise mix old saved files with new pages) and remakes the demo pages.
 - The `backend` branch is not merged into `main` until the user says so.
 
-## New version (30 Dec 2026)
-`site-train-v2/` is a full copy of `site-train/` made easier to use after an independent review. The user asked for the old one to stay untouched: change only `site-train-v2/` for this work, and delete neither until the user picks one. Old: http://localhost:5184, new: http://localhost:5185. Same backend and logins. `demo/` sample pages still come from the old one.
+## Main version (30 Dec 2026)
+`site-train-v2/` is a full copy of `site-train/` made easier to use after an independent review, and the user then chose it as the main site. Main: http://localhost:5185, earlier: http://localhost:5184. Same backend and logins. `demo/` sample pages come from the main one; only the `carriages.html` draft uses the earlier one.
 What differs, all approved by the user: one pass of the train, which stops with "Your block" at the station (no second lap); on phones (700 px and under) the train is swiped sideways and the page is not held; the menu stays on screen, with Register as a red button (or the person's own main page once logged in) and folds by itself when its links do not fit (`fit()` in `menu.js`); `CONFIG.registration()` in `config.js` is the one place that says whether registration is not open, open or closed, from the dates admins set; Register shows what to have ready until it opens; contact comes from Event details through `facts.js`; team members fold on phones; judges, volunteers and admins sign up at `register.html?staff=judge` (or volunteer, admin) without team questions.
 
 ## Not decided yet (use placeholders, never invent)
