@@ -11,3 +11,10 @@ for page in ['admin', 'score', 'checkin', 'submit', 'team', 'ticket']:
     s = re.sub(r'(src|href)="(?!https?:|#|demo\.js)([^"]+)"', r'\1="../site-train/\2"', s)
     s = s.replace('</head>', '<link rel="stylesheet" href="demo.css">\n</head>')
     (here / f'{page}.html').write_text(s, encoding='utf-8', newline='\n')
+
+# the draft of another look for the carriages: the real home page with carriages.css and carriages.js on top
+s = re.sub(r'\?v=\w+', '', (site / 'index.html').read_text(encoding='utf-8'))
+s = re.sub(r'<script src="live\.js"[^>]*></script>', '<script src="home.js"></script>\n<script src="carriages.js"></script>', s)
+s = re.sub(r'(src|href)="(?!https?:|#|carriages\.)([^"]+)"', r'\1="../site-train/\2"', s)
+s = s.replace('</head>', '<link rel="stylesheet" href="carriages.css">\n</head>').replace('<title>', '<title>Draft: inside the carriages · ')
+(here / 'carriages.html').write_text(s, encoding='utf-8', newline='\n')

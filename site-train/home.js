@@ -123,22 +123,59 @@ flask.onfocus = () => {   // tabbing back to the flask brings the engine into vi
 };
 
 /* ---------- cargo card ---------- */
+/* pointing at a block with a mouse opens it for as long as the mouse stays on the block or its card */
+let peeking = false, soon, aim = -1, hushed = -1, at = '';
+function peek(i) {
+  if (card.open && !peeking) return;
+  fillCard(i); card.classList.remove('still');
+  if (!peeking) { peeking = true; card.setAttribute('open', ''); }   // not show(): that would take the keyboard focus
+  placeCard();
+}
+function unpeek() {
+  clearTimeout(soon); if (!peeking) return;
+  peeking = false; card.removeAttribute('open'); cars[shown].classList.remove('open'); shown = -1;
+}
+document.addEventListener('pointermove', e => {
+  const spot = `${e.clientX},${e.clientY}`; if (spot === at) return; at = spot;   // the train moved, not the mouse
+  if (e.pointerType !== 'mouse' || innerWidth <= 700 || (card.open && !peeking)) return;
+  const now = card.contains(e.target) ? 'card' : cars.indexOf(e.target.closest?.('.car'));
+  if (now === aim) return;
+  aim = now; clearTimeout(soon);
+  if (now === 'card') return;
+  if (now !== hushed) hushed = -1;
+  if (now < 0) soon = setTimeout(unpeek, 260);                       // time to cross from the block to its card
+  else if (now !== shown && now !== hushed) soon = setTimeout(() => peek(now), peeking ? 160 : 110);
+});
+document.documentElement.addEventListener('pointerleave', () => { aim = -1; if (peeking) soon = setTimeout(unpeek, 260); });
+addEventListener('scroll', () => { aim = -1; unpeek(); }, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'Escape' && peeking) { hushed = shown; unpeek(); } });
+
 const stamp = '<span class="tba">To be announced</span>';
-function openBlock(i) {
-  const b = BLOCKS[i], again = card.open;
-  if (shown >= 0) cars[shown].classList.remove('open');
-  shown = i;
-  cars[i].classList.add('open');
-  card.style.cssText = b.ink;
-  $('sheet').innerHTML = `<div class="tag"><p>Block ${b.no}</p><h2 id="card-h" tabindex="-1">${esc(b.label)}</h2><button type="button" data-close aria-label="Close">×</button></div>
+/* what the card says about block i */
+function contents(b, i) {
+  return `<div class="tag"><p>Block ${b.no}</p><h2 id="card-h" tabindex="-1">${esc(b.label)}</h2><button type="button" data-close aria-label="Close">×</button></div>
     ${b.steps ? `<ol class="steps">${b.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
     <dl>${b.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : stamp}</dd></div>`).join('')}</dl>
     ${b.ticket ? `<p class="go-row"><a class="ticket-btn" href="${MENU.button()[0]}">${MENU.button()[1]}</a></p>` : ''}
     <p class="codes"><span>Block in front <b>${b.prev}</b></span><span>This block <b>${b.code}</b></span></p>
     <div class="links">${i ? '<button type="button" data-go="-1">Previous block</button>' : ''}${i < BLOCKS.length - 1 ? '<button type="button" data-go="1">Next block</button>' : ''}</div>`;
+}
+function fillCard(i) {
+  if (shown >= 0) cars[shown].classList.remove('open');
+  shown = i;
+  cars[i].classList.add('open');
+  card.style.cssText = BLOCKS[i].ink;
+  $('sheet').innerHTML = contents(BLOCKS[i], i);
   $('sheet').scrollTop = 0;
+}
+/* a click or a key opens the card and keeps it open */
+function openBlock(i) {
+  const was = peeking; clearTimeout(soon);
+  if (was) { peeking = false; card.removeAttribute('open'); }
+  card.classList.toggle('still', was);   // it is on screen already, so it does not rise again
+  fillCard(i);
   rollTo(i);
-  if (!again) card.showModal();
+  if (!card.open) card.showModal();
   $('card-h').focus({ preventScroll: true });
   placeCard();
 }
@@ -146,7 +183,7 @@ function openBlock(i) {
 function placeCard() {
   const r = cars[shown].getBoundingClientRect(), gone = r.right < 40 || r.left > innerWidth - 40 || r.bottom < 40 || r.top > innerHeight;
   if (rolling !== null && Math.abs(scrollY - rolling) < 2) rolling = null;
-  if (gone && rolling === null && m) return card.close();
+  if (gone && rolling === null && m) return peeking ? unpeek() : card.close();
   if (innerWidth <= 700) return;
   const w = card.offsetWidth, mid = r.left + r.width / 2, drop = 26, room = Math.max(300, r.top - drop - 14);
   const left = clamp(mid - w / 2, 12, innerWidth - w - 24);
@@ -159,7 +196,8 @@ function placeCard() {
 rake.addEventListener('click', e => { const i = cars.indexOf(e.target.closest('.car')); if (i >= 0) openBlock(i); });
 rake.addEventListener('focusin', e => { const i = cars.indexOf(e.target.closest('.car')); if (i >= 0 && m && cars[i].matches(':focus-visible')) rollTo(i); });   // tabbing brings a block into view
 card.onclick = e => {
-  if (e.target === card || e.target.closest('[data-close]')) return card.close();
+  if (peeking && e.target.closest('[data-close]')) { hushed = shown; return unpeek(); }
+  if (!peeking && (e.target === card || e.target.closest('[data-close]'))) return card.close();
   const go = e.target.closest('[data-go]');
   if (go && shown >= 0) openBlock(shown + Number(go.dataset.go));
 };
@@ -257,6 +295,7 @@ if (document.readyState === 'complete') openFromLink(); else addEventListener('l
 
 /* the server knows something newer: draw it again, keeping what the visitor has open */
 addEventListener('details', () => {
+  unpeek();
   const was = [...document.querySelectorAll('main details')].map(d => d.open), at = card.open ? shown : -1;
   details(); drawTrain(); drawPage();
   document.querySelectorAll('main details').forEach((d, i) => { d.open = Boolean(was[i]); });

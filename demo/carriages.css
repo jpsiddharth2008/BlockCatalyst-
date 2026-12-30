@@ -1,0 +1,76 @@
+/* DRAFT. The card drawn as an opened carriage. Goes on top of home.css. */
+.wagon{width:min(620px,100vw - 24px)}
+.wagon[open]{animation:unfold .34s cubic-bezier(.2,.8,.3,1);transform-origin:var(--at,50%) 100%}
+.wagon.still{animation:none}
+@keyframes unfold{from{opacity:.3;transform:scale(.45,.24)}}
+.wagon .chain{display:none}
+.wagon .sheet{background:var(--c);border-radius:16px 16px 8px 8px;box-shadow:0 10px 0 -2px #0e173055}
+.lid{height:16px;background:var(--ink)}
+.wagon .tag{border-bottom:0;padding:10px 14px 12px 22px}
+.wagon .tag button{border-radius:50%}
+/* the inside: panelled wall, wooden floor */
+.room{position:relative;margin:0 14px;border:4px solid var(--ink);padding:22px 20px 34px;color:var(--ink);
+  background:linear-gradient(#7a5236,#5e3d27) 0 100%/100% 16px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 16px)/100% 4px no-repeat,repeating-linear-gradient(90deg,#efdcb2 0 58px,#dcc593 58px 61px)}
+.room small{display:block;font:400 15px/1.2 var(--type);margin-bottom:4px}
+.room p{line-height:1.35}
+.wall-row{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:center}
+.list,.plate,.pass,.price,.cal .leaf{background:var(--cream);border:3px solid var(--ink);box-shadow:4px 4px 0 #16233f44}
+.list{position:relative;padding:18px 16px 14px}
+.list::before{content:"";position:absolute;left:50%;top:-9px;width:46px;height:14px;margin-left:-23px;background:#9aa6b8;border:3px solid var(--ink);border-radius:5px}
+.sill{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:4px 20px;color:var(--on)}
+.sill p{font:400 14px/1.3 var(--type);text-align:center}.sill b{font-weight:400}
+.sill span:last-child{text-align:right}
+.sill button{font:700 16px Karla,sans-serif;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:11px 0;cursor:pointer}
+/* 0 when and where */
+.cal{display:flex;gap:14px}
+.leaf{flex:1;text-align:center;overflow:hidden}
+.leaf i{display:block;background:var(--red);color:var(--cream);border-bottom:3px solid var(--ink);font:400 15px/1 var(--type);padding:9px 4px 6px}
+.leaf b{display:block;font:400 64px/1.25 var(--slab)}
+.clock{text-align:center;font-weight:700}.clock svg{width:104px;display:block;margin:0 auto 4px}
+.plate{display:grid;grid-template-columns:repeat(3,auto);margin-top:20px;background:var(--ink);color:var(--cream)}
+.plate p{padding:12px 16px;font-weight:700}.plate p+p{border-left:2px dashed #fdf3dc88}.plate small{font-weight:400;color:var(--gold)}
+.plate .tba,.price .tba{white-space:nowrap}
+.plate .tba{background:var(--cream)}
+/* 1 who can join */
+.s1{padding-top:0}
+.s1 .wall-row{align-items:end}
+.pass{position:relative;margin-top:52px;padding:14px;display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;border-radius:12px;font-weight:700}
+.pass small,.price small{font-weight:400}
+.cord{position:absolute;left:50%;bottom:100%;width:64px;height:54px;margin-left:-32px;border:solid var(--red);border-width:0 9px;clip-path:polygon(0 0,100% 0,62% 100%,38% 100%)}
+.cord::after{content:"";position:absolute;inset:0;background:var(--red)}
+.photo{background:#8fc3cf;border:3px solid var(--ink);line-height:0;padding-top:8px}
+.price{padding:20px 16px 18px 40px;clip-path:polygon(26px 0,100% 0,100% 100%,26px 100%,0 50%);background:var(--gold);transform:rotate(2deg)}
+/* 2 your team */
+.bench{position:relative;display:flex;justify-content:center;gap:6px;padding-top:40px;margin-bottom:22px;border-bottom:10px solid #5e3d27}
+.bench svg{width:min(104px,22%);display:block}
+.seats{position:absolute;right:0;top:-10px;background:var(--red);color:var(--cream);border:3px solid var(--ink);padding:8px 14px 6px;font:400 20px/1.2 var(--slab);transform:rotate(3deg)}
+/* 3 how it works */
+.route{list-style:none;counter-reset:r;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:0;margin:4px 0 26px;text-align:center;font-weight:700;line-height:1.25}
+.route li{position:relative;counter-increment:r;padding:0 6px}
+.route li::before{content:counter(r);position:relative;z-index:1;display:block;width:46px;margin:0 auto 8px;font:400 22px/40px var(--slab);border:3px solid var(--ink);border-radius:50%;background:var(--c);color:var(--on)}
+.route li+li::after{content:"";position:absolute;left:-50%;width:100%;top:20px;border-top:6px dotted var(--ink)}
+.parcel{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,transparent 46%,#eab03c 46% 54%,transparent 54%),#c99a5b;border:3px solid var(--ink);padding:10px 14px}
+.parcel b,.parcel span{background:var(--cream);border:2px solid var(--ink);padding:6px 10px}.parcel b{font:400 34px/1.1 var(--slab)}.parcel span{font-weight:700;line-height:1.2}
+/* 4 judging */
+.scales{display:block;width:min(330px,80%);margin:0 auto 18px}
+.pans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pans .list{text-align:center}
+/* 5 what you get */
+.shelf{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.shelf li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;align-items:center;padding:9px 8px;border:3px solid var(--ink);background:repeating-linear-gradient(#d3a565 0 30px,#a87c43 30px 33px);box-shadow:4px 4px 0 #16233f44}
+.shelf svg{background:var(--cream);border:3px solid var(--ink);padding:4px;display:block}
+.shelf li>div{background:var(--cream);border:2px solid var(--ink);padding:8px 7px}
+.shelf .tba{white-space:nowrap;font-size:14px;padding:5px 5px 3px;margin-top:4px}
+/* 6 your block */
+.big{display:grid;grid-template-columns:1.25fr 1fr;background:var(--red);color:var(--cream);border:3px solid var(--ink);box-shadow:5px 5px 0 #16233f44}
+.big>div{padding:18px 18px 20px}.big h3{font-size:26px;margin-bottom:12px}.big p{margin-top:10px}.big .tba{background:var(--cream)}
+.big b{display:block}
+.tear{display:grid;place-items:center;border-left:4px dashed var(--cream);background:var(--teal)}
+.tear .ticket-btn{font-size:18px;padding:14px 16px 14px 28px;text-align:center}
+@media(max-width:700px){
+  .room{margin:0 8px;padding:18px 12px 32px}.s1{padding-top:0}
+  .wall-row,.pans,.shelf,.big{grid-template-columns:1fr}
+  .plate{grid-template-columns:1fr}.plate p+p{border-left:0;border-top:2px dashed #fdf3dc88}
+  .route{grid-template-columns:1fr 1fr;gap:16px 0}.route li:nth-child(odd)::after{display:none}
+  .tear{border-left:0;border-top:4px dashed var(--cream)}.sill p{display:none}.sill{grid-template-columns:1fr 1fr}
+}

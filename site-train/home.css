@@ -114,6 +114,9 @@ h1 span{color:var(--red)}
 .card{position:fixed;inset:auto;width:min(480px,100vw - 24px);max-width:none;max-height:none;border:0;padding:0;background:none;overflow:visible;color:var(--ink)}
 .card::backdrop{background:#0e173073}
 .card[open]{animation:rise .38s cubic-bezier(.2,.9,.3,1.1)}
+/* opened by pointing: quicker, and nothing behind it is dimmed */
+.card[open]:not(:modal){z-index:30;animation-duration:.24s}
+.card.still{animation:none}
 @keyframes rise{from{opacity:0;transform:translateY(50px) scale(.92)}}
 .sheet{background:var(--cream);border:4px solid var(--ink);box-shadow:8px 8px 0 #0e173066;max-height:var(--room,80vh);overflow:auto;overscroll-behavior:contain}
 .tag{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;background:var(--c);color:var(--on);border-bottom:4px solid var(--ink);padding:12px 12px 12px 20px}
