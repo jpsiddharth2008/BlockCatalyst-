@@ -15,6 +15,7 @@ In a second terminal:
     python -m http.server 5184
 
 Open http://localhost:5184/register.html. Use exactly that address: on any other, the site stays a preview and sends nothing.
+For the new version, do the same in `site-train-v2` with port 5185.
 Emails are never sent. Read them, and click their links, at http://127.0.0.1:54324. Any made-up address ending in `@example.test` works.
 
 | Command | What it does |

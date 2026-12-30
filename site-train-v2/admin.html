@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css?v=5dacde3e">
+<link rel="stylesheet" href="staff.css?v=3fe626f1">
+</head>
+<body>
+<header><a class="home" href="index.html">Block<span>Catalyst</span></a><span class="role">Admin</span><nav class="other" id="other" aria-label="Your other pages"></nav><button class="out" id="logout" type="button" hidden>Log out</button></header>
+<p class="loading" id="loading" role="status">Loading…</p>
+<main class="gate sheet" id="gate" hidden></main>
+<div class="room" id="inside" hidden>
+  <nav class="line" aria-label="Admin pages"><details open><summary id="here">Overview</summary><ul><li><a href="#overview">Overview</a></li><li><a href="#teams">Teams</a></li><li><a href="#people">People</a></li><li><a href="#event">Event details</a></li><li><a href="#evaluation">Evaluation</a></li><li><a href="#results">Results</a></li><li><a href="#announcements">Announcements</a></li></ul></details></nav>
+  <main class="work" id="work"></main>
+</div>
+<p id="say" role="status"></p>
+<script src="config.js?v=bd36537e"></script>
+<script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
+<script src="account.js?v=b44f5ced"></script>
+<script src="menu.js?v=56c9c763"></script>
+<script src="forms.js?v=96cb6eaa"></script>
+<script src="staff.js?v=6ac98976"></script>
+<script src="live.js?v=4f3a34f7" data-then="admin.js?v=1b4fecfa"></script>
+</body>
+</html>

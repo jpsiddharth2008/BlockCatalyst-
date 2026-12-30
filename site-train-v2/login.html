@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student log in · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css?v=5dacde3e">
+<link rel="stylesheet" href="office.css?v=92afd3df">
+</head>
+<body data-page="login" data-for="student">
+<header class="menu" id="menu"></header>
+<script src="menu.js?v=56c9c763"></script>
+<main>
+<p class="notice" id="notice" hidden></p>
+<div class="shadow small"><div class="ticket">
+  <form id="login" novalidate>
+    <h1>Student log in</h1>
+    <p class="sub">See your ticket, your team and your project.</p>
+    <button type="button" class="plain wide" id="google" hidden>Continue with Google</button>
+    <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+    <p class="field"><label for="password">Password</label><span class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
+    <div class="end"><button class="ticket-btn" data-busy="Logging in…">Log in</button><a href="reset.html">Forgot password?</a></div>
+    <p class="sub">No ticket yet? <a href="register.html">Register your team</a></p>
+    <p class="sub">Not a student? <a href="judge-login.html">Judge</a>, <a href="volunteer-login.html">volunteer</a> or <a href="admin-login.html">admin</a> log in</p>
+    <p id="result" role="status"></p>
+  </form>
+  <aside class="stub" aria-hidden="true"><p class="stub-top">Return ticket</p>
+    <svg viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><circle cx="60" cy="60" r="55"/><path d="M50 26h20M54 26v22L34 82q-4 9 6 9h40q10 0 6-9L66 48V26"/><path d="M42 70h36"/></g></svg>
+    <div class="barcode"></div></aside>
+</div></div>
+</main>
+<script src="config.js?v=bd36537e"></script>
+<script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
+<script src="account.js?v=b44f5ced"></script>
+<script src="forms.js?v=96cb6eaa"></script>
+<script src="live.js?v=4f3a34f7" data-then="office.js?v=59473a2b"></script>
+</body>
+</html>

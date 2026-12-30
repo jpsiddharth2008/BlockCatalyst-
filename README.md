@@ -5,6 +5,7 @@ The website for the BlockCatalyst blockchain hackathon, organised by the Blockch
 | Folder | What it holds |
 |---|---|
 | `site-train/` | The website. Plain HTML, CSS and JavaScript, no build step |
+| `site-train-v2/` | The new version of the website, easier to use, with the same look. Change it here; `site-train/` stays as it is until the team picks one |
 | `backend/` | Accounts, teams, submissions and evaluation, on Supabase. Runs on your own computer for now |
 | `demo/` | Sample admin, judge, check-in and results pages with made-up data. Double-click `START-HERE.html` to open. Not part of the live site |
 | `references/` | Design notes |
@@ -15,7 +16,7 @@ The website for the BlockCatalyst blockchain hackathon, organised by the Blockch
     python -m http.server 8000
 Then open http://localhost:8000. Dates, prizes, tracks and other details are in `site-train/config.js` until the backend is online, then on the admin pages; see `site-train/README.md`.
 
-After changing any file in `site-train/`, run `python stamp.py` before saving your work. Without it, visitors can get your new page with their browser's old styles.
+After changing any file in `site-train/` or `site-train-v2/`, run `python stamp.py` before saving your work. Without it, visitors can get your new page with their browser's old styles.
 
 ## Work on it together
 1. Get the latest: `git pull`

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get your ticket · BlockCatalyst</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="base.css?v=5dacde3e">
+<link rel="stylesheet" href="office.css?v=92afd3df">
+</head>
+<body data-page="register">
+<header class="menu" id="menu"></header>
+<script src="menu.js?v=56c9c763"></script>
+<main>
+<p class="notice" id="notice" hidden></p>
+<div class="shadow"><div class="ticket">
+  <section class="mine">
+    <img class="crest" src="assets/rig-logo.png" alt="Blockchain Research Interest Group" width="320" height="350">
+    <h1 id="title">Get your ticket</h1>
+    <p class="sub" id="staff-note" hidden></p>
+    <ol class="stops" id="stops" aria-label="Steps"><li>Email</li><li>You</li><li>Team</li><li>Idea</li><li>Check</li></ol>
+    <p class="loading" id="loading" role="status">Loading…</p>
+
+    <div id="waiting" hidden>
+      <h2 class="step" id="waiting-text" tabindex="-1"></h2>
+      <div class="ready"><h2>Have these ready</h2>
+        <ul><li>A team of <span class="size">4</span>, all UG or PG students of Amrita, Coimbatore</li><li>Name, roll number, department and year of every member</li><li>The problem statement you want to solve</li><li>Your idea, in 50 characters or more</li></ul></div>
+      <p>Questions? <span id="waiting-contact"></span></p>
+      <div class="end"><a class="ticket-btn" href="index.html#tracks">Look at the problems</a><span id="waiting-login">Already registered? <a href="login.html">Log in</a></span></div>
+    </div>
+
+    <form id="account" novalidate hidden>
+      <details class="ready" id="ready" open><summary>Have these ready</summary>
+        <ul><li>Name, roll number, department and year of all <span class="size">4</span> members</li><li>The problem statement you want to solve</li><li>Your idea, in 50 characters or more</li></ul>
+        <p>What you type stays in this browser tab only, until your team is registered.</p></details>
+      <button type="button" class="plain wide" id="google" hidden>Continue with Google</button>
+      <div class="grid">
+        <p class="field full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+        <p class="field full"><label for="password">Password, 8 characters or more</label><span class="pw"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
+      </div>
+      <div class="end"><button class="ticket-btn" data-busy="Sending the link…">Continue</button><span>Already registered? <a href="login.html">Log in</a></span></div>
+    </form>
+
+    <div id="sent" hidden>
+      <h2 class="step" tabindex="-1">Check your email</h2>
+      <p>We sent a link to <b id="sent-to"></b>. Open it to carry on with your ticket. It can take a few minutes, and it may be in your spam folder.</p>
+      <p>Already have an account with this email? <a href="login.html">Log in</a> instead.</p>
+      <div class="end"><button type="button" class="plain" id="resend" data-busy="Sending…">Send it again</button></div>
+    </div>
+
+    <form id="you" novalidate hidden>
+      <p class="sub" id="you-note">You are the contact person for your team. We only write to you.</p>
+      <div class="grid">
+        <p class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" minlength="2" maxlength="100" data-letters="name" required></p>
+        <p class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?[0-9 \-]{8,18}" data-hint="Use digits only, like 98765 43210." required></p>
+        <div class="field full">
+          <label class="tick"><input type="checkbox" id="consent" name="consent" required> <span id="consent-text">I agree to the privacy note, and so does everyone in my team.</span></label>
+          <details><summary>Privacy note</summary>
+            <p>We keep your name, email and phone, and each member’s name, roll number, department and year, with your team’s idea and submitted work, to run this hackathon. Organisers see everything you enter. Check-in volunteers see names and roll numbers. Judges see your team’s work with a team number, not your names.</p>
+            <p>Your data is deleted after the event. Deletion date: to be announced. Questions: <span id="privacy-contact">contact to be announced</span>.</p>
+          </details>
+        </div>
+      </div>
+      <div class="end"><button class="ticket-btn">Continue</button></div>
+    </form>
+
+    <form id="crew" novalidate hidden>
+      <div class="grid"><p class="field full"><label for="team">Team name</label><input id="team" name="team" autocomplete="off" minlength="2" maxlength="40" required></p></div>
+      <div id="people"></div>
+      <div class="end"><button class="ticket-btn">Continue</button><button type="button" class="link" data-back="you">Back to your details</button></div>
+    </form>
+
+    <form id="idea" novalidate hidden>
+      <p class="field"><label for="problem">Problem statement</label><select id="problem" name="problem" required><option value="">Choose one</option></select></p>
+      <div class="about-problem" id="about-problem" aria-live="polite" hidden></div>
+      <p class="field"><label for="abstract">Idea abstract. What will you build, and how does it answer the problem?</label><textarea id="abstract" name="abstract" rows="9" minlength="50" maxlength="3000" required></textarea><span class="count" id="count"></span></p>
+      <div class="end"><button class="ticket-btn">Continue</button><button type="button" class="link" data-back="crew">Back to the team</button></div>
+    </form>
+
+    <form id="check" novalidate hidden>
+      <h2 class="step" tabindex="-1">Check everything</h2>
+      <p id="check-note">Your team is not registered yet. Look it over, then get your ticket.</p>
+      <div id="summary"></div>
+      <div class="end"><button class="ticket-btn" id="finish" data-busy="Registering…">Get our ticket</button><a href="team.html" id="leave-edit" hidden>Back to my team</a></div>
+    </form>
+    <div id="staff-done" hidden>
+      <h2 class="step" tabindex="-1">Your account is ready</h2>
+      <p id="staff-next"></p>
+      <div class="end"><a class="ticket-btn" id="staff-login"></a></div>
+    </div>
+    <p id="result" role="status"></p>
+  </section>
+  <aside class="stub" id="stub" aria-label="Your ticket so far">
+    <p class="stub-top" id="s-top">Admit one block</p>
+    <p class="big" id="s-block">PS --</p>
+    <dl><dt>Contact</dt><dd id="s-name"></dd><dt class="for-team">Team</dt><dd class="for-team" id="s-team"></dd><dt class="for-team">Track</dt><dd class="for-team" id="s-track"></dd></dl>
+    <div class="barcode" aria-hidden="true"></div>
+    <span class="punch" aria-hidden="true"></span><span class="mark" aria-hidden="true">Preview</span>
+  </aside>
+</div></div>
+</main>
+<script src="config.js?v=bd36537e"></script>
+<script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
+<script src="account.js?v=b44f5ced"></script>
+<script src="facts.js?v=9f9078a5"></script>
+<script src="forms.js?v=96cb6eaa"></script>
+<script src="live.js?v=4f3a34f7" data-then="office.js?v=59473a2b"></script>
+</body>
+</html>
