@@ -6,8 +6,8 @@
 // NEVER paste the secret key (sb_secret_... or service_role) here: anyone could read it and change everything.
 // While either one is empty, the online site is a preview: the pages open but send nothing.
 const ONLINE = {
-  url: '',
-  key: ''
+  url: 'https://zxevbrzndehbejfmvool.supabase.co',
+  key: 'sb_publishable_TfJz-UE8d889H9eqTPy0sg_Nxnurh4N'
 };
 
 const CONFIG = {

@@ -12,9 +12,9 @@ The GitHub project is public, so everything in it can be read by anyone. **Never
 
 ## Part A. Supabase
 1. Go to https://supabase.com/dashboard and sign in. Create a **New project** on the **Free** plan.
-   - Region: **South Asia (Mumbai)**. It cannot be changed later.
+   - Region: **South Asia (Mumbai)**. It cannot be changed later. If you only see broad areas, look for **Need a specific region?**; otherwise choose Asia-Pacific.
    - Database password: let it make one, and keep it in your password manager.
-   - Leave the Data API on. You do not need to connect GitHub here.
+   - Leave **Enable Data API** on. Granting access to new tables automatically can stay off: our files do that themselves. You do not need to connect GitHub here.
 2. When the project is ready, note the **project ref**: the 20 letters in the address bar after `/project/`.
 3. Open PowerShell and send the tables and rules to it:
 
@@ -27,6 +27,7 @@ The GitHub project is public, so everything in it can be read by anyone. **Never
 
    `login` opens the browser. If you are asked for the database password, paste it there. The dry run should list 9 files and changes nothing. The last command asks before it starts: answer `y`.
    **`--remote` matters.** Without it, the command works on your own computer instead of the online project.
+   If `db push` hangs at "Initialising login role", your network blocks the database ports (5432 and 6543), as college Wi-Fi often does. Use a phone hotspot.
    If PowerShell says that running scripts is disabled, type `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
 4. Check it: open **SQL Editor**, run the line below, and expect 6 and 20.
 
@@ -37,7 +38,7 @@ The GitHub project is public, so everything in it can be read by anyone. **Never
        update public.event_settings set registration_opens_at = '2000-01-01 00:00+05:30', registration_closes_at = null;
 
    The year 2000 means "no real date yet", so the site says "Test site" and shows no made-up date. If the editor warns that this changes every row, that is fine: there is only one. For the real event, set the true dates on the admin Event details page.
-6. In **Authentication**, open the **Email** sign-in provider. Set the minimum password length to **8**, as the site expects, and leave email confirmation on.
+6. In **Authentication > Sign In / Providers**, open **Email** and set the minimum password length to **8**, as the site expects. Leave **Confirm email** on; it is on the same page. Save.
 
 Do **not** run these on the online project: `supabase db reset --linked` or `--remote` (erases everything), `supabase db push --include-seed`, `supabase config push` (replaces the online settings with the ones for your computer).
 
