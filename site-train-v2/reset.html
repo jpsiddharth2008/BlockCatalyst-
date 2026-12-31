@@ -10,18 +10,18 @@
 </head>
 <body data-page="reset">
 <header class="menu" id="menu"></header>
-<script src="menu.js?v=81ee9ceb"></script>
+<script src="menu.js?v=3acb0245"></script>
 <main>
 <p class="notice" id="notice" hidden></p>
 <div class="shadow small"><div class="ticket">
   <section class="mine">
     <h1 id="reset-title">Forgot your password?</h1>
-    <form id="ask" novalidate>
+    <form method="post" id="ask" novalidate>
       <p class="sub">Enter your email and we will send you a link to set a new one.</p>
       <p class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
       <div class="end"><button class="ticket-btn" data-busy="Sending…">Send the link</button><a href="login.html">Back to log in</a></div>
     </form>
-    <form id="change" novalidate hidden>
+    <form method="post" id="change" novalidate hidden>
       <p class="field"><label for="password">New password, 8 characters or more</label><span class="pw"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="peek" aria-pressed="false">Show</button></span></p>
       <div class="end"><button class="ticket-btn">Save my password</button></div>
     </form>
@@ -36,6 +36,6 @@
 <script src="assets/vendor/supabase.js?v=4ec3b7e8"></script>
 <script src="account.js?v=b44f5ced"></script>
 <script src="forms.js?v=96cb6eaa"></script>
-<script src="live.js?v=4f3a34f7" data-then="office.js?v=59473a2b"></script>
+<script src="live.js?v=4f3a34f7" data-then="office.js?v=b43b4bcc"></script>
 </body>
 </html>

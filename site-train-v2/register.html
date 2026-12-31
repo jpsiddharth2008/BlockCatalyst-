@@ -10,7 +10,7 @@
 </head>
 <body data-page="register">
 <header class="menu" id="menu"></header>
-<script src="menu.js?v=81ee9ceb"></script>
+<script src="menu.js?v=3acb0245"></script>
 <main>
 <p class="notice" id="notice" hidden></p>
 <div class="shadow"><div class="ticket">
@@ -29,7 +29,7 @@
       <div class="end"><a class="ticket-btn" href="index.html#tracks">Look at the problems</a><span id="waiting-login">Already registered? <a href="login.html">Log in</a></span></div>
     </div>
 
-    <form id="account" novalidate hidden>
+    <form method="post" id="account" novalidate hidden>
       <details class="ready" id="ready" open><summary>Have these ready</summary>
         <ul><li>Name, roll number, department and year of all <span class="size">4</span> members</li><li>The problem statement you want to solve</li><li>Your idea, in 50 characters or more</li></ul>
         <p>What you type stays in this browser tab only, until your team is registered.</p></details>
@@ -48,7 +48,7 @@
       <div class="end"><button type="button" class="plain" id="resend" data-busy="Sending…">Send it again</button></div>
     </div>
 
-    <form id="you" novalidate hidden>
+    <form method="post" id="you" novalidate hidden>
       <p class="sub" id="you-note">You are the contact person for your team. We only write to you.</p>
       <div class="grid">
         <p class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" minlength="2" maxlength="100" data-letters="name" required></p>
@@ -64,20 +64,20 @@
       <div class="end"><button class="ticket-btn">Continue</button></div>
     </form>
 
-    <form id="crew" novalidate hidden>
+    <form method="post" id="crew" novalidate hidden>
       <div class="grid"><p class="field full"><label for="team">Team name</label><input id="team" name="team" autocomplete="off" minlength="2" maxlength="40" required></p></div>
       <div id="people"></div>
       <div class="end"><button class="ticket-btn">Continue</button><button type="button" class="link" data-back="you">Back to your details</button></div>
     </form>
 
-    <form id="idea" novalidate hidden>
+    <form method="post" id="idea" novalidate hidden>
       <p class="field"><label for="problem">Problem statement</label><select id="problem" name="problem" required><option value="">Choose one</option></select></p>
       <div class="about-problem" id="about-problem" aria-live="polite" hidden></div>
       <p class="field"><label for="abstract">Idea abstract. What will you build, and how does it answer the problem?</label><textarea id="abstract" name="abstract" rows="9" minlength="50" maxlength="3000" required></textarea><span class="count" id="count"></span></p>
       <div class="end"><button class="ticket-btn">Continue</button><button type="button" class="link" data-back="crew">Back to the team</button></div>
     </form>
 
-    <form id="check" novalidate hidden>
+    <form method="post" id="check" novalidate hidden>
       <h2 class="step" tabindex="-1">Check everything</h2>
       <p id="check-note">Your team is not registered yet. Look it over, then get your ticket.</p>
       <div id="summary"></div>
@@ -104,6 +104,6 @@
 <script src="account.js?v=b44f5ced"></script>
 <script src="facts.js?v=9f9078a5"></script>
 <script src="forms.js?v=96cb6eaa"></script>
-<script src="live.js?v=4f3a34f7" data-then="office.js?v=59473a2b"></script>
+<script src="live.js?v=4f3a34f7" data-then="office.js?v=b43b4bcc"></script>
 </body>
 </html>

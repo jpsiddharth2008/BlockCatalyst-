@@ -347,3 +347,5 @@ if (page === 'ticket') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('back').hidden) act(load); });
   }
 }
+
+MENU.ready();   // every form above is listening now

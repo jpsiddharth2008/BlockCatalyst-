@@ -104,5 +104,22 @@ const MENU = (() => {
     if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); main.scrollIntoView({ behavior: 'instant' }); }
   };
   document.body.prepend(skip);
-  return { page, button, canRegister, loginFor };
+
+  /* On a slow connection someone can press a button before office.js is here. The browser would then send the form itself
+     and put the password in the address bar. So the browser never sends forms, and an early press waits until ready(). */
+  let early = null, isReady = false;
+  addEventListener('submit', e => {
+    e.preventDefault();
+    if (isReady || early || e.target.method !== 'post') return;
+    const b = e.submitter, label = b?.textContent;
+    early = { form: e.target, b, label };
+    if (b) { b.textContent = 'One moment…'; setTimeout(() => { if (early) { b.textContent = label; early = null; } }, 20000); }
+  }, true);
+  function ready() {
+    isReady = true; if (!early) return;
+    const { form, b, label } = early; early = null; if (b) b.textContent = label;
+    const send = () => { if (document.body.hasAttribute('aria-busy')) setTimeout(send, 100); else if (form.isConnected && !form.hidden) form.requestSubmit(b); };
+    send();
+  }
+  return { page, button, canRegister, loginFor, ready };
 })();

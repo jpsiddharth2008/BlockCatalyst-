@@ -5,7 +5,7 @@ const ACCOUNT = (() => {
   bar.innerHTML = '<p><b>Sample.</b> The teams, dates and scores here are made up. Nothing is saved.' + (page === 'checkin.html' ? ' Press Find team.' : '') + '</p>'
     + [['admin.html', 'Admin'], ['score.html', 'Judge'], ['checkin.html', 'Check-in'], ['team.html', 'My team'], ['submit.html', 'Student results']].map(([to, name]) => `<a href="${to}"${to === page ? ' aria-current="page"' : ''}>${name}</a>`).join('');
   document.body.prepend(bar);
-  const code = document.getElementById('short'); if (code) code.value = 'SAMPLE12';
+  const code = document.getElementById('short'); if (code) code.value = 'A1B2C3D4';
   addEventListener('beforeunload', e => e.stopImmediatePropagation());   // nothing here can be lost
 
   // pages that have no sample
@@ -48,6 +48,8 @@ const ACCOUNT = (() => {
   const mine = sent.slice(0, 5).map((t, i) => ({ assignment_id: 'my' + t.number, round_id: 1, team_number: t.number, problem_code: t.problem_code, title: t.project, summary: 'A made-up project summary. A real team explains here what it built, how it works and how to try it.', abstract: t.abstract, file_path: 'sample', repo_url: null, video_url: null, open: true,
       conflict_reason: null, submitted_at: i < 2 ? ago(5) : null, scores: i < 2 ? { 1: t.marks[0][0], 2: t.marks[0][1], 3: t.marks[0][2] } : i === 2 ? { 1: 7 } : {}, comment_for_team: i < 2 ? 'Clear idea and a good demo.' : '', private_note: '' }));   // the judge page keeps its scores until it is refreshed
 
+  const fresh = new Set();   // checked in on this page, so it can be undone
+  const desk = (t, ids = []) => { ids.forEach(id => { t.members.find(m => m.id === id).checked_in_at = new Date().toISOString(); fresh.add(id); }); return { id: t.id, number: t.number, team: t.name, members: t.members.map(m => ({ ...m, can_undo: fresh.has(m.id) })) }; };
   const READ = {
     admin_overview: () => ({ stages: { registration: 'done', submissions: 'done', evaluation: 'now', results: 'next' }, people: people.length, checked_in: people.filter(m => m.checked_in_at).length, no_team: 1, waitlisted: 1, confirmed: 7, submitted: sent.length,
       reviews: all.length, reviews_done: finished, evaluators_per_team: 2, disagreement_points: 20, signals: [{ code: 'evaluators_not_started', n: 1 }, { code: 'scores_apart', n: 1 }, { code: 'waitlisted', n: 1 }],
@@ -59,7 +61,10 @@ const ACCOUNT = (() => {
     my_assignments: () => mine,
     submit_review: d => { const j = mine.find(x => x.assignment_id === d.p_assignment); Object.assign(j, { scores: { ...d.p_scores }, comment_for_team: d.p_comment, private_note: d.p_note, submitted_at: d.p_final ? new Date().toISOString() : null }); return true; },
     declare_conflict: d => { mine.find(x => x.assignment_id === d.p_assignment).conflict_reason = d.p_reason; return true; },
-    check_in: ({ p_members }) => { const t = teams[4]; (p_members || []).forEach(id => { t.members.find(m => m.id === id).checked_in_at = new Date().toISOString(); }); return { number: t.number, team: t.name, members: t.members }; }
+    check_in: ({ p_members }) => desk(teams[4], p_members),
+    check_in_team: ({ p_team, p_members }) => desk(teams.find(t => t.id === p_team), p_members),
+    find_team: ({ p_search }) => teams.filter(t => t.status === 'confirmed' && [t.name, `team ${t.number}`, ...t.members.flatMap(m => [m.name, m.roll_number])].join('|').toLowerCase().includes(p_search.trim().toLowerCase())).slice(0, 8).map(t => ({ id: t.id, number: t.number, team: t.name, names: t.members.map(m => m.name).join(', ') })),
+    undo_check_in: ({ p_member }) => { teams.flatMap(t => t.members).find(m => m.id === p_member).checked_in_at = null; fresh.delete(p_member); return true; }
   };
   const stop = async () => { throw new Error('This is a sample page, so nothing was changed.'); };
   const best = [...board].sort((a, b) => a.place - b.place)[0];

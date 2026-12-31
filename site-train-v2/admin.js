@@ -27,10 +27,10 @@ const VIEW = {
       waitlisted: ['', `${count(n, 'team')} on the waiting list`, 'Confirm them if there is space.', 'See teams', 'teams', () => { look.status = 'waitlisted'; }],
       no_closing_date: ['stop', 'Registration has no closing date', 'It stays open until you set one.', 'Set a date', 'event'],
       no_round: ['', 'There is no judging round yet', 'Teams need one to submit their work.', 'Add a round', 'evaluation'],
-      no_criteria: ['', 'The scoring criteria are missing', 'Add them before evaluation starts.', 'Add criteria', 'evaluation'],
-      teams_short: ['stop', `${count(n, 'team needs', 'teams need')} another judge`, `Each team should have ${d.evaluators_per_team}.`, 'Assign', 'evaluation'],
-      evaluators_not_started: ['', `${count(n, 'judge has', 'judges have')} not started`, 'They have teams waiting to be scored.', 'See who', 'evaluation'],
-      scores_apart: ['', `${count(n, 'team has', 'teams have')} scores far apart`, `Their judges differ by more than ${plain(d.disagreement_points)} points.`, 'Compare', 'results'],
+      no_criteria: ['', 'The scoring criteria are missing', 'Add them before evaluation starts.', 'Add criteria', 'evaluation', null, 'criteria'],
+      teams_short: ['stop', `${count(n, 'team needs', 'teams need')} another judge`, `Each team should have ${d.evaluators_per_team}.`, 'Assign', 'evaluation', null, 'pairs'],
+      evaluators_not_started: ['', `${count(n, 'judge has', 'judges have')} not started`, 'They have teams waiting to be scored.', 'See who', 'evaluation', null, 'judges'],
+      scores_apart: ['', `${count(n, 'team has', 'teams have')} scores far apart`, `Their judges differ by more than ${plain(d.disagreement_points)} points.`, 'Compare', 'results', () => { look.apart = true; }, 'ranked'],
       reviews_done: ['', 'Every review is in', 'You can calculate the results.', 'Go to results', 'results'],
       no_team: ['', `${count(n, 'person', 'people')} signed up without a team`, 'They started, but did not finish registering.', 'See who', 'people', () => { look.show = 'no_team'; }]
     })[code];
@@ -105,14 +105,14 @@ const VIEW = {
         <div class="fields">${box('Name', 'name', round.name, 'required maxlength="60"')}${dateBox('Submissions open', 'submissions_open_at', round.submissions_open_at)}${dateBox('Submissions close', 'submissions_close_at', round.submissions_close_at)}
           <label class="all">Guide for teams. Ask them to leave names out of their report, video and code<textarea name="guide" maxlength="2000">${round.guide}</textarea></label></div>
         <p class="end"><button class="ticket-btn">Save</button></p></form>
-      <section class="sheet gap"><h2>Scoring criteria</h2>
+      <section class="sheet gap" id="criteria"><h2 tabindex="-1">Scoring criteria</h2>
         ${b.scoring_started ? h`<p>Scoring has started, so these are locked.</p><table class="tidy"><tbody>${criteria.map(c => h`<tr><td><b>${c.name}</b><br>${c.description}</td><td>0 to ${plain(c.max_score)}</td><td>${Math.round(c.weight / total * 100)}% of the score</td></tr>`)}</tbody></table>`
           : h`<p class="quiet">Weight is how much a part counts compared with the others.</p>${criteria.map(c => h`<form class="fields" id="f-c${c.id}" data-do="saveCriterion" data-id="${c.id}">${criterionBoxes(c)}<p class="end"><button class="plain">Save</button><button class="plain" type="button" data-do="removeCriterion" data-id="${c.id}" data-sure="Tap again to remove">Remove</button><span class="quiet">${Math.round(c.weight / total * 100)}%</span></p></form>`)}
           <form class="fields" id="f-newc" data-do="addCriterion">${criterionBoxes({ max_score: 10, weight: 1 })}<p class="end"><button class="plain">Add</button></p></form>`}</section>
-      <section class="sheet gap"><h2>Judges</h2>
+      <section class="sheet gap" id="judges"><h2 tabindex="-1">Judges</h2>
         <form class="fields" id="f-rules" data-do="saveRules">${box('Judges for each team', 'evaluators_per_team', s.evaluators_per_team, 'type="number" min="1" max="10" required')}${box('Flag a team when scores differ by more than', 'disagreement_points', plain(s.disagreement_points), 'type="number" min="1" max="100" required')}<button class="plain">Save</button></form>
-        ${b.evaluators.length ? h`<table class="tidy"><thead><tr><th scope="col">Judge</th><th scope="col">Submitted</th></tr></thead><tbody>${b.evaluators.map(e => h`<tr><td>${e.name}</td><td>${e.done} of ${e.teams}</td></tr>`)}</tbody></table>` : h`<p class="gap">There are no judges yet. Give people the role on the <a href="#people">People</a> page.</p>`}</section>
-      <section class="sheet gap"><div class="heading"><h2>Who scores which team</h2>${closed ? h`<button class="ticket-btn" type="button" data-do="assignAll">Assign automatically</button>` : ''}</div>
+        ${b.evaluators.length ? h`<table class="tidy"><thead><tr><th scope="col">Judge</th><th scope="col">Submitted</th></tr></thead><tbody>${b.evaluators.map(e => h`<tr><td>${e.name}</td><td>${e.done} of ${e.teams}${e.teams && !e.done ? h` <span class="tag wait">None submitted</span>` : ''}</td></tr>`)}</tbody></table>` : h`<p class="gap">There are no judges yet. Give people the role on the <a href="#people">People</a> page.</p>`}</section>
+      <section class="sheet gap" id="pairs"><div class="heading"><h2 tabindex="-1">Who scores which team</h2>${closed ? h`<button class="ticket-btn" type="button" data-do="assignAll">Assign automatically</button>` : ''}</div>
         ${closed ? '' : h`<p>You can assign judges once submissions close.</p>`}
         ${b.teams.length ? h`<div class="scroll"><table class="tidy"><thead><tr><th scope="col">Team</th><th scope="col">Judges</th></tr></thead><tbody>${b.teams.map(t => h`<tr><td><b>Team ${t.number}</b><br>${t.name}</td><td>
           ${t.reviews.map(r => h`<p class="tick">${r.evaluator}: ${r.conflict_reason ? `stepped aside (${r.conflict_reason})` : r.submitted_at ? `submitted, ${plain(r.total)} of 100` : r.started ? 'draft' : 'not started'}
@@ -126,10 +126,14 @@ const VIEW = {
   async results() {
     const round = await chooseRound();
     if (!round) return h`<h1 tabindex="-1">Results</h1><p>There is no round yet. Add one on the <a href="#evaluation">Evaluation</a> page.</p>`;
-    const b = await ACCOUNT.call('evaluation_board', { p_round: round.id }), out = Boolean(round.results_published_at);
+    const [b, [set]] = await Promise.all([ACCOUNT.call('evaluation_board', { p_round: round.id }), ACCOUNT.list('event_settings')]), out = Boolean(round.results_published_at);
     const ranked = [...b.teams].sort((x, y) => (x.place ?? 1e9) - (y.place ?? 1e9) || x.number - y.number), last = b.teams.map(t => t.calculated_at).filter(Boolean).sort()[0];
     Object.assign(seen, { ranked, round });
     const tied = t => t.place && b.teams.some(o => o !== t && o.place === t.place), left = b.teams.flatMap(t => t.reviews).filter(r => !r.conflict_reason && !r.submitted_at).length;
+    const apart = t => t.reviews.filter(r => r.total != null).length > 1 && t.spread > set.disagreement_points;
+    const short = t => { const own = t.reviews.filter(r => !r.conflict_reason), n = Math.max(own.length, set.evaluators_per_team) - own.filter(r => r.submitted_at).length; return n > 0 && `${count(n, 'review')} missing`; };
+    const why = t => [tied(t) && ['stop', 'Tied'], apart(t) && ['stop', `Judges ${plain(t.spread)} apart`], short(t) && ['wait', short(t)]].filter(Boolean);
+    const wide = look.apart; look.apart = false;
     return h`<h1 tabindex="-1">Results</h1>${roundPicker()}
       <section class="sheet gap"><h2>${out ? 'Published' : last ? 'Check, then publish' : 'Not calculated yet'}</h2>
         <p>${out ? `Teams have been able to see their own result since ${when(round.results_published_at)}.` : last ? `Calculated ${when(last)}. Teams see nothing until you publish.` : 'This averages the submitted scores of each team.'}${left && !out ? ` ${count(left, 'review is', 'reviews are')} not finished.` : ''}</p>
@@ -137,8 +141,8 @@ const VIEW = {
           : h`<button class="${last ? 'plain' : 'ticket-btn'}" type="button" data-do="calculate" data-sure="${last ? 'Places set by hand will be replaced. Go on?' : ''}">${last ? 'Calculate again' : 'Calculate results'}</button>
             ${last ? h`<button class="ticket-btn" type="button" data-do="publish" data-sure="Tap again to publish">Publish results</button>${left ? h`<label class="tick"><input type="checkbox" id="anyway"> Publish without the missing reviews</label>` : ''}` : ''}`}</div></section>
       ${last ? h`<div class="end lists"><button class="plain" type="button" data-list="results">Download results</button></div>` : ''}
-      ${ranked.length ? h`<div class="rows gap">${ranked.map(t => h`<details id="r${t.number}"><summary><b>${t.place ?? '–'}</b><span><b>${t.name}</b><br>Team ${t.number}</span><span>${t.score == null ? 'No score yet' : `${plain(t.score)} of 100`}${t.award ? `, ${t.award}` : ''}</span><span>${tied(t) ? h`<span class="tag stop">Tied</span>` : t.flagged ? h`<span class="tag wait">Check</span>` : ''}</span></summary>
-        <div class="inside">${t.flagged ? h`<p><b>${t.spread > 0 && t.reviews.filter(r => r.total != null).length > 1 ? `Its judges are ${plain(t.spread)} points apart.` : 'It has fewer reviews than planned.'}</b></p>` : ''}
+      ${ranked.length ? h`<div class="rows gap" id="ranked"><h2 class="hush" tabindex="-1">Teams in order</h2>${ranked.map(t => h`<details id="r${t.number}"${wide && apart(t) ? new Html(' open') : ''}><summary><b>${t.place ?? '–'}</b><span><b>${t.name}</b><br>Team ${t.number}</span><span>${t.score == null ? 'No score yet' : `${plain(t.score)} of 100`}${t.award ? `, ${t.award}` : ''}</span><span class="why">${why(t).map(([c, x]) => h`<span class="tag ${c}">${x}</span>`)}</span></summary>
+        <div class="inside">${apart(t) ? h`<p><b>Its judges are ${plain(t.spread)} points apart.</b> You can ask one to look again: reopen their score on the <a href="#evaluation">Evaluation</a> page.</p>` : ''}
           ${t.reviews.filter(r => !r.conflict_reason).map(r => h`<h3>${r.evaluator}: ${r.total == null ? 'not finished' : `${plain(r.total)} of 100`}</h3>${r.comment ? h`<p class="wording">For the team: ${r.comment}</p>` : ''}${r.note ? h`<p class="wording">Private note: ${r.note}</p>` : ''}`)}
           ${last && !out ? h`<form class="fields" id="f-p${t.number}" data-do="setPlace" data-id="${t.id}">${box('Place', 'place', t.place, 'type="number" min="1"')}${box('Award, if any', 'award', t.award, 'maxlength="80"')}<button class="plain">Save place</button></form>` : ''}</div></details>`)}</div>` : h`<p class="gap">No team has submitted yet.</p>`}`;
   },
@@ -178,25 +182,27 @@ function teamInside(t) {
     <h3>Idea</h3><p class="wording">${t.abstract}</p>
     ${t.work.map(w => h`<h3>${w.round}: ${w.title}</h3><p class="wording">${w.summary}</p><p class="end">${w.file_path ? h`<button class="plain" type="button" data-file="${w.file_path}">Open the PDF</button>` : ''}${w.repo_url ? h`<a class="plain" href="${w.repo_url}" target="_blank" rel="noopener noreferrer">Code</a>` : ''}${w.video_url ? h`<a class="plain" href="${w.video_url}" target="_blank" rel="noopener noreferrer">Video</a>` : ''}</p>`)}
     ${t.extra.map(x => h`<p>Extra time for ${x.round || 'changing the team'} until ${when(x.until)}: ${x.reason}</p>`)}
-    <details id="edit${t.number}"><summary class="tick"><b>Edit this team</b></summary>${teamForm(t)}</details>
-    <details id="status${t.number}"><summary class="tick"><b>Change its status</b></summary><form class="fields" id="f-st${t.number}" data-do="setStatus" data-id="${t.id}">${pick('New status', 'status', Object.entries(STATUS).filter(([k]) => k !== t.status).map(([k, [x]]) => [k, x]))}${box('Reason, for the record', 'reason', '', 'required minlength="3" maxlength="200"')}<button class="plain">Change status</button></form></details>
-    <details id="time${t.number}"><summary class="tick"><b>Give extra time</b></summary><form class="fields" id="f-x${t.number}" data-do="extraTime" data-id="${t.id}">${pick('For', 'round', [['', 'Changing the team'], ...seen.rounds.map(r => [r.id, `Submitting: ${r.name}`])])}${dateBox('Until', 'until')}${box('Reason, for the record', 'reason', '', 'required minlength="3" maxlength="200"')}<button class="plain">Give extra time</button></form></details></div>`;
+    <details id="edit${t.number}"><summary class="act">Edit this team</summary>${teamForm(t)}</details>
+    <details id="status${t.number}"><summary class="act">Change its status</summary><form class="fields" id="f-st${t.number}" data-do="setStatus" data-id="${t.id}">${pick('New status', 'status', Object.entries(STATUS).filter(([k]) => k !== t.status).map(([k, [x]]) => [k, x]))}${box('Reason, for the record', 'reason', '', 'required minlength="3" maxlength="200"')}<button class="plain">Change status</button></form></details>
+    <details id="time${t.number}"><summary class="act">Give extra time</summary><form class="fields" id="f-x${t.number}" data-do="extraTime" data-id="${t.id}">${pick('For', 'round', [['', 'Changing the team'], ...seen.rounds.map(r => [r.id, `Submitting: ${r.name}`])])}${dateBox('Until', 'until')}${box('Reason, for the record', 'reason', '', 'required minlength="3" maxlength="200"')}<button class="plain">Give extra time</button></form></details></div>`;
 }
 function listTeams() {
   const q = look.q.trim().toLowerCase();
   const found = seen.teams.filter(t => (!look.status || t.status === look.status) && (!q || [t.number, t.name, t.contact_email, t.problem_code, ...t.members.flatMap(m => [m.name, m.roll_number])].join(' ').toLowerCase().includes(q)));
   $('tally').textContent = count(found.length, 'team');
+  const held = [...$('list').children].filter(row => unsaved(row).length);   // a half-edited team stays, whatever is searched
   $('list').innerHTML = h`${found.map(teamRow)}`;
+  held.reverse().forEach(row => { const now = $(row.id); if (now) now.replaceWith(row); else $('list').prepend(row); });
 }
 
-const ROLES = [['admin', 'an admin'], ['evaluator', 'a judge'], ['volunteer', 'a volunteer']];
+const ROLES = [['admin', 'an admin'], ['evaluator', 'a judge'], ['volunteer', 'a volunteer']], TITLE = { admin: 'Admin', evaluator: 'Judge', volunteer: 'Volunteer' };
 async function listPeople() {
   const asked = look.who + look.show, people = await ACCOUNT.call('find_people', { p_search: look.who, p_show: look.show });
   if (asked !== look.who + look.show || !$('tally')) return;   // the search has moved on
   $('tally').textContent = people.length === 100 ? 'The first 100 people. Search to narrow it down.' : count(people.length, 'person', 'people');
-  $('list').innerHTML = h`${people.map((p, i) => h`<details id="p${p.user_id}"><summary><b>${p.full_name || 'No name yet'}</b><span>${p.email}</span><span>${p.roles.map(r => h`<span class="tag good">${r[0].toUpperCase() + r.slice(1)}</span> `)}</span></summary>
+  $('list').innerHTML = h`${people.map((p, i) => h`<details id="p${p.user_id}"><summary><b>${p.full_name || 'No name yet'}</b><span>${p.email}</span><span>${p.roles.map(r => h`<span class="tag good">${TITLE[r]}</span> `)}</span></summary>
     <div class="inside"><p>${p.confirmed ? '' : 'Has not confirmed their email. '}${p.phone ? `Phone ${p.phone}. ` : ''}${p.team ? `Contact person for ${p.team} (Team ${p.team_number}).` : 'No team.'}</p>
-      <p class="end">${ROLES.map(([r, a]) => h`<button class="plain" type="button" data-do="setRole" data-id="${p.user_id}" data-role="${r}" data-on="${p.roles.includes(r) ? '' : '1'}" data-sure="Tap again to ${p.roles.includes(r) ? 'remove' : 'confirm'}">${p.roles.includes(r) ? `Remove as ${r}` : `Make ${a}`}</button>`)}</p></div></details>`)}`;
+      <p class="end">${ROLES.map(([r, a]) => h`<button class="plain" type="button" data-do="setRole" data-id="${p.user_id}" data-role="${r}" data-on="${p.roles.includes(r) ? '' : '1'}" data-sure="Tap again to ${p.roles.includes(r) ? 'remove' : 'confirm'}">${p.roles.includes(r) ? `Remove as ${TITLE[r].toLowerCase()}` : `Make ${a}`}</button>`)}</p></div></details>`)}`;
 }
 
 async function chooseRound() {
@@ -213,7 +219,7 @@ function didWhat({ action, details: d, team, person }) {
   return ({
     'add team': `added ${t}`, 'edit team': `edited ${t}`, 'withdraw team': `withdrew ${t}`, 'set team status': `changed ${t} to ${(STATUS[d.to] || [''])[0].toLowerCase()}`,
     'insert deadline_exceptions': `gave ${t} extra time`, 'undo check-in': `undid a check-in in ${t}`,
-    'insert user_roles': `made ${person || 'someone'} ${role(x.role)}`, 'delete user_roles': `removed ${person || 'someone'} as ${x.role}`,
+    'insert user_roles': `made ${person || 'someone'} ${role(x.role)}`, 'delete user_roles': `removed ${person || 'someone'} as ${role(x.role)}`,
     'update event_settings': 'changed the event settings', 'update site_content': 'changed the details on the train',
     'assign evaluators': 'assigned judges', 'assign evaluator': `gave ${t} a judge`, 'unassign evaluator': `took a judge off ${t}`, 'reopen review': 'reopened a review',
     'calculate results': 'calculated the results', 'set place': `set a place for ${t}`, 'publish results': 'published the results', 'take back results': 'took the results back'
@@ -307,6 +313,9 @@ function printList() {
 }
 
 /* ---------- drawing and events ---------- */
+/* boxes someone changed and has not saved */
+const unsaved = box => [...box.querySelectorAll('form[id] [data-typed]')].filter(el => el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, [...el.options].findIndex(o => o.defaultSelected)) : el.value !== el.defaultValue);
+const leave = () => !unsaved($('work')).length || confirm('You have changes on this page that are not saved. Leave without saving them?');
 const place = () => NAMES[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
 async function show(sent) {
   // redrawing after a save must not close rows or lose what was typed in other forms
@@ -322,7 +331,8 @@ async function show(sent) {
   typed.forEach(([form, field, value]) => { const el = $(form)?.elements[field]; if (el) { el.type === 'checkbox' ? el.checked = value : el.value = value; el.dataset.typed = ''; } });
   document.title = `${NAMES[name]} · BlockCatalyst admin`; $('here').textContent = NAMES[name];
   document.querySelectorAll('.line a').forEach(a => a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (!same) { scrollTo(0, 0); work.querySelector('h1').focus({ preventScroll: true }); }
+  const part = look.part && $(look.part); look.part = null;   // the overview's buttons lead straight to the right part
+  if (!same) { scrollTo(0, 0); (part || work).querySelector(part ? 'h2' : 'h1').focus({ preventScroll: true }); part?.scrollIntoView({ behavior: 'instant' }); }
 }
 function inside(d) {
   if (d.dataset.team && !d.querySelector('.inside')) d.insertAdjacentHTML('beforeend', teamInside(seen.teams.find(t => t.number === Number(d.dataset.team))));
@@ -338,7 +348,7 @@ work.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.file) return openFile(b.dataset.file);
   if (b.dataset.list) return b.dataset.list === 'print' ? printList() : download(b.dataset.list);
-  if (b.dataset.signal) { const [, , , , to, first] = seen.signals[b.dataset.signal]; first?.(); location.hash = to; return; }
+  if (b.dataset.signal) { const [, , , , to, first, part] = seen.signals[b.dataset.signal]; first?.(); look.part = part; location.hash = to; return; }
   if (b.dataset.do && (!b.dataset.sure || sure(b, b.dataset.sure))) run(b.dataset.do, {}, b);
 });
 work.addEventListener('toggle', e => { if (e.target.open) inside(e.target); }, true);
@@ -349,9 +359,13 @@ work.addEventListener('input', e => {
   if (el.id === 'q') { look.q = el.value; listTeams(); }
   else if (el.name === 'status') { look.status = el.value; listTeams(); }
   else if (el.id === 'who' || el.name === 'show') { look[el.id || 'show'] = el.value; clearTimeout(waiting); waiting = setTimeout(() => listPeople().catch(x => say(x.message)), 250); }
-  else if (el.name === 'round') { look.round = Number(el.value); work.dataset.view = ''; act(show); }
+  else if (el.name === 'round') { if (!leave()) { el.value = look.round; return; } look.round = Number(el.value); work.dataset.view = ''; act(show); }
 });
-addEventListener('hashchange', () => { if (narrow.matches) menu.open = false; working = false; act(() => show()); });
+addEventListener('hashchange', () => {
+  if (work.dataset.view && work.dataset.view !== place() && !leave()) { history.replaceState(null, '', '#' + work.dataset.view); return; }
+  if (narrow.matches) menu.open = false; working = false; act(() => show());
+});
+addEventListener('beforeunload', e => { if (unsaved(work).length) e.preventDefault(); });
 const narrow = matchMedia('(max-width:820px)'), menu = document.querySelector('.line details');
 const fit = () => { menu.open = !narrow.matches; };
 narrow.addEventListener('change', fit); fit();

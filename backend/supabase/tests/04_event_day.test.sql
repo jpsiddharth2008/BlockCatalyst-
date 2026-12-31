@@ -17,7 +17,8 @@ select ok(public.check_in((select token from k))::text !~ 'example.test|00000 00
 select is((select count(*)::int from jsonb_array_elements(public.check_in((select token from k), (select array_agg(id) from m where position < 3)) -> 'members') x where x ->> 'checked_in_at' is not null), 2, 'only the ticked people are checked in');
 select throws_like($$select public.check_in(left((select token from k), 7))$$, 'This ticket is not valid%', 'seven characters are not enough');
 select is(public.check_in((select upper(left(token, 4) || ' ' || substr(token, 5, 4)) from k)) ->> 'team', 'Alpha', 'the short code works, however it is typed');
-select throws_like($$select public.undo_check_in((select id from m where position = 1))$$, 'Only an admin%', 'volunteers cannot undo');
+reset role; update public.team_members set checked_in_at = now() - interval '16 minutes' where position = 1; select tests.login('Vik');
+select throws_like($$select public.undo_check_in((select id from m where position = 1))$$, 'Ask an admin%', 'after 15 minutes a volunteer cannot undo');
 select throws_like($$select public.find_people('')$$, 'Only an admin%', 'volunteers cannot look people up');
 reset role;
 select tests.login('Root', 'aal2');

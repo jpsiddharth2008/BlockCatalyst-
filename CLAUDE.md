@@ -31,9 +31,16 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 `site-train-v2/` is a full copy of `site-train/` made easier to use after an independent review, and the user then chose it as the main site. Main: http://localhost:5185, earlier: http://localhost:5184. Same backend and logins. `demo/` sample pages come from the main one; only the `carriages.html` draft uses the earlier one.
 What differs, all approved by the user: one pass of the train, which stops with "Your block" at the station (no second lap); on phones (700 px and under) the train is swiped sideways and the page is not held; the menu stays on screen, with Register as a red button (or the person's own main page once logged in) and folds by itself when its links do not fit (`fit()` in `menu.js`); `CONFIG.registration()` in `config.js` is the one place that says whether registration is not open, open or closed, from the dates admins set; Register shows what to have ready until it opens; contact comes from Event details through `facts.js`; team members fold on phones; judges, volunteers and admins sign up at `register.html?staff=judge` (or volunteer, admin) without team questions.
 
+31 Dec 2026, from an independent review of the staff pages (the user said "Fix them all"):
+- Check-in: one box takes a ticket code, team name or number, member name or roll number (`find_team`, `check_in_team`). Volunteers can undo their own check-ins for 15 minutes, admins any.
+- Judging: every tap is saved as a draft by itself (`quietly()` in `score.js`), so there is no "Save draft" button. "Next team to score" follows a submitted score. A reopened review says so until it is submitted again.
+- Admin: Results shows each reason (Tied, Judges N apart, N reviews missing). Overview buttons jump to the right part (`look.part`). Leaving with unsaved changes asks first.
+- Forms with `method="post"` belong to `office.js`. If one is sent before that file has loaded, `menu.js` holds it until `MENU.ready()`; without this the browser put the password in the address bar. `site-train/` still has that fault, so it must not go online as it is.
+
 ## Not decided yet (use placeholders, never invent)
 Test settings must never show on the site as if they were real (27 Dec 2026: made-up registration dates did, and the user objected).
 Registration dates, prizes, rounds and scoring criteria, rules, contact, date the data is deleted, the description of each problem (admins add it on Event details; the text comes from the organisers). The B-RIG page text is written from the college website and needs the club's check.
 
 ## Before publishing
+- Tell the college that check-in volunteers can search confirmed teams by name and see names and roll numbers.
 - Have the college check the privacy note, and the club check the B-RIG page text.
