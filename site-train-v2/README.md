@@ -41,9 +41,9 @@ The footer is repeated in `index.html`, `about.html` and `b-rig.html`: change al
 `menu.js` shows the visitor menu, or the person's own pages once they are logged in. It reads two notes in the browser: `bc-login` (the login) and `bc-who` (which pages they have). They only decide what is shown; the database checks every request.
 A button marked `data-mine` leads visitors to registration and logged-in people to their own page. `data-visitor` hides something from logged-in people.
 `account.js` is the only file that talks to the login service, and `office.js` runs the register, login, reset and ticket pages.
-- `accounts: null` in `config.js` means preview: the pages work but send nothing.
-- At `http://localhost:5184` they use the test backend. See `../backend/README.md`.
-- For the real site, put the project address and **publishable** key in `accounts`. Never the secret key.
+- At `http://localhost:5185` the pages use the test backend. See `../backend/README.md`.
+- Everywhere else they use the project address and **publishable** key in `ONLINE`, at the top of `config.js`. Never the secret key. While those are empty, the site is a preview: the pages work but send nothing.
+- `vercel.json` holds the settings for Vercel. It also asks search engines to stay away (`noindex`); take that line out when the real site opens. See `../DEPLOY.md`.
 
 ## Before going live
 - Confirm the problem statement codes and that they can be public.

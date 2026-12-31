@@ -1,5 +1,15 @@
 // Everything that can change lives here. Edit, save, republish.
 // This file is public: anyone can read it, so add nothing that must stay secret.
+
+// THE ONLINE LOGIN SERVICE: paste two values from Supabase between the quotes (see DEPLOY.md).
+// url: the Project URL, https://....supabase.co    key: the PUBLISHABLE key, it starts with sb_publishable_
+// NEVER paste the secret key (sb_secret_... or service_role) here: anyone could read it and change everything.
+// While either one is empty, the online site is a preview: the pages open but send nothing.
+const ONLINE = {
+  url: '',
+  key: ''
+};
+
 const CONFIG = {
   start: '2027-02-12T16:00:00+05:30',   // also runs the countdown
   end: '2027-02-13T16:00:00+05:30',
@@ -22,7 +32,9 @@ const CONFIG = {
   registrationCloses: null,
   // The login service. null = preview: the pages work but send nothing.
   // On this computer, port 5185 uses the test backend (see backend/README.md). Both values are safe to be public.
-  accounts: location.host === 'localhost:5185' ? { url: 'http://127.0.0.1:54321', key: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', google: false } : null,
+  // Every other web address uses ONLINE, at the top of this file. Pages opened from a folder, such as demo/, never do.
+  accounts: location.host === 'localhost:5185' ? { url: 'http://127.0.0.1:54321', key: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', google: false }
+    : ONLINE.url && ONLINE.key && location.protocol !== 'file:' ? { url: ONLINE.url.trim().replace(/\/+$/, ''), key: ONLINE.key.trim(), google: false } : null,
 
   // The 7 blocks of the train, front to back. Change the labels here.
   // Their details come from the fields above.
