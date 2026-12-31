@@ -20,7 +20,7 @@ BLOCKS = [
   { color: '#eab03c', dark: true, fact: CONFIG.eligibility, rows: [['Open to', CONFIG.eligibility], ['Entry fee', CONFIG.entryFee]] },
   { color: '#2f5f95', rows: [['Team size', CONFIG.teamSize], ['To register', 'Name, roll number, department and year of every member, a problem statement and your idea abstract']] },
   { color: '#7d3f68', fact: `${problemCount} problems to pick from`, steps: ['Pick a problem', 'Register your team', 'Build it together', 'Present your work'], rows: [['What to submit', CONFIG.submit]] },
-  { color: '#df8234', dark: true, rows: [['Judged on', CONFIG.judging], ['Judges', CONFIG.judges]] },
+  { color: '#df8234', dark: true, fact: `${CONFIG.judgingRounds.length} rounds in 24 hours`, rows: [...CONFIG.judgingRounds.map((r, i) => [`Round ${i + 1}, ${r.share}%`, r.name]), ...(CONFIG.judging ? [['Judged on', CONFIG.judging]] : []), ['Judges', CONFIG.judges]] },
   { color: '#6f9a63', dark: true, rows: [['Prizes', prizeText], ['Certificates', CONFIG.certificates], ['Food and stay', CONFIG.foodAndStay], ['Mentors', CONFIG.mentors]] },
   { color: '#fdf3dc', dark: true, rows: [['Last date', closing], ['Questions', CONFIG.contact]], ticket: true }
 ];
@@ -276,6 +276,10 @@ $('stops').innerHTML = CONFIG.timeline.map(s => `<li><svg class="signal" viewBox
 
 /* prizes: crates stand in podium order */
 const shut = CONFIG.prizes.filter(p => !p.value).length;
+$('judging-note').hidden = CONFIG.judgingConfirmed;
+$('rounds').innerHTML = CONFIG.judgingRounds.map((r, i) => `<li><div class="round"><p class="share"><b>${r.share}%</b> of the final score</p><h3><span>Round ${i + 1}</span> ${esc(r.name)}</h3></div>
+  <p class="when"><b>${esc(r.day)}<br>${esc(r.time)}</b><br>${esc(r.where)}</p><p>${esc(r.why)}</p><p><b>Have ready:</b> ${esc(r.ready)}</p>
+  <div class="marks"><h4>What judges look for</h4><ul>${r.criteria.map(([name, weight, about]) => `<li><b>${esc(name)}</b><b>${weight}%</b><i aria-hidden="true" style="--w:${weight}%"></i><span>${esc(about)}</span></li>`).join('')}</ul></div></li>`).join('');
 $('prize-note').textContent = shut === CONFIG.prizes.length ? 'The crates stay sealed until the prizes are announced.' : shut ? 'Some crates are still sealed.' : 'The crates are open.';
 const crate = i => { const p = CONFIG.prizes[i]; return p ? `<li style="--h:${[190, 156, 130][i] || 120}px"><b>${esc(p.place)}</b><span>${esc(p.value || 'Sealed')}</span></li>` : ''; };
 $('crates').innerHTML = [1, 0, 2].map(crate).join('');

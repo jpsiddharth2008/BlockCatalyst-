@@ -40,6 +40,34 @@ const CONFIG = {
   // Their details come from the fields above.
   blocks: ['When and where', 'Who can join', 'Your team', 'How it works', 'Judging', 'What you get', 'Your block'],
 
+  // The three judging rounds. A PROPOSAL (31 Dec 2026): the organisers must confirm the times and weights.
+  // When they do, set judgingConfirmed to true and the "proposed" note goes away.
+  // share = how much the round counts in the final score. The shares add up to 100, and so do the criteria inside each round.
+  judgingConfirmed: false,
+  judgingRounds: [
+    { name: 'Understanding the problem', day: 'Friday 12 February', time: '7:00 pm to 8:30 pm', where: 'At your table', share: 20,
+      why: 'To see how well you understand the problem and how you plan to solve it.',
+      ready: 'A short explanation of the problem, your plan, and anything you have started.',
+      criteria: [['Problem understanding', 35, 'You can explain the problem, who it affects and why it matters.'],
+        ['Study of existing work', 25, 'You know what has been tried and what is still missing.'],
+        ['Approach', 25, 'Your plan is clear, realistic and suits the problem.'],
+        ['First steps', 15, 'You have begun a design, code, data or an experiment.']] },
+    { name: 'Prototype progress', day: 'Saturday 13 February', time: '8:00 am to 9:30 am', where: 'At your table', share: 30,
+      why: 'To see what works so far and help you decide what to finish.',
+      ready: 'A working part or first results, and a list of what is left.',
+      criteria: [['Working progress', 40, 'The main part runs, or the first results can be seen.'],
+        ['Technical choices', 25, 'Your methods and tools are sound, and you can explain them.'],
+        ['Testing', 20, 'You have checked your work and know its limits.'],
+        ['Feedback and next steps', 15, 'You have considered the Round 1 feedback and know what to finish.']] },
+    { name: 'Final product and presentation', day: 'Saturday 13 February', time: '1:00 pm to 2:45 pm', where: 'Presentation and demo', share: 50,
+      why: 'To judge the finished work and how clearly you present it.',
+      ready: 'Your final work, submitted by 12:30 pm, and a 5-minute presentation with a demo or results.',
+      criteria: [['Final result', 35, 'It answers the problem, and a demo or evidence supports it.'],
+        ['Technical quality', 25, 'The finished work is careful, correct and has real depth.'],
+        ['New contribution', 20, 'It adds something useful beyond existing work.'],
+        ['Presentation', 20, 'You explain it clearly and answer questions well.']] }
+  ],
+
   // Stage names are suggestions. Fill in date when known, e.g. '12 March 2027'.
   timeline: [
     { name: 'Registration opens', date: null },

@@ -9,10 +9,7 @@
 .top{position:relative;z-index:3;flex:none;pointer-events:none}   /* its empty area must not cover the train on phones */
 .bar,.copy>*{pointer-events:auto}
 .bar{padding:min(24px,2.4vh) clamp(18px,6vw,88px) 0}
-/* each logo has its own height so that they all look the same size */
-.logos{display:flex;align-items:center;gap:clamp(20px,4.4vw,64px);--h:clamp(44px,min(8.4vh,6.4vw),72px)}
-.logos img{width:auto;height:var(--h)}
-.logos img:nth-child(1){height:calc(.8*var(--h))}.logos img:nth-child(4){height:calc(.86*var(--h))}
+.logos{--h:clamp(42px,min(7.6vh,5.6vw),66px);--gap:clamp(18px,3vw,44px)}   /* the row itself is in base.css, shared with the footer */
 .copy{padding:min(4vh,44px) clamp(18px,6vw,88px) 0}
 h1{font-size:clamp(38px,min(11vw,13vh),150px);white-space:nowrap;letter-spacing:-.01em;text-shadow:.04em .04em 0 var(--cream)}
 h1 span{color:var(--red)}
@@ -214,6 +211,22 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
 .stops li::after{content:"";position:absolute;left:7px;top:99px;width:22px;height:22px;border-radius:50%;background:var(--ink);border:5px solid var(--cream)}
 .stops h3{font-size:22px;margin:34px 0 6px;line-height:1.2}
 
+/* judging: three inspection sheets. Their parts line up across the row (subgrid) */
+.rounds{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,auto);gap:0 20px;margin-top:34px;color:var(--ink)}
+.rounds>li{display:grid;grid-template-rows:subgrid;grid-row:span 5;background:var(--cream);border:3px solid var(--ink);box-shadow:6px 6px 0 #0003}
+.rounds>li>*{margin:0 18px;padding-top:14px}
+.rounds>li>.round{margin:0;padding:14px 18px 16px;background:var(--c);color:var(--on);border-bottom:3px solid var(--ink)}
+.rounds>li:nth-child(1){--c:#2f5f95;--on:var(--cream)}.rounds>li:nth-child(2){--c:var(--gold);--on:var(--ink)}.rounds>li:nth-child(3){--c:#a93223;--on:var(--cream)}
+.share{font-size:16px}.share b{font:400 34px/1.1 var(--slab);margin-right:4px}
+.round h3{font-size:22px;line-height:1.2;margin-top:8px}
+.round h3 span{display:block;font:400 17px/1.4 var(--type)}
+.rounds>li>.marks{margin-top:16px;padding:14px 0 18px;border-top:2px dashed #16233f55}
+.marks h4{font:400 17px/1.3 var(--type)}
+.marks ul{list-style:none}
+.marks li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding-top:12px}
+.marks i{grid-column:1/-1;height:8px;border:2px solid var(--ink);background:linear-gradient(var(--c) 0 0) 0/var(--w) 100% no-repeat}
+.marks span{grid-column:1/-1;font-size:16px;line-height:1.4}
+
 /* mail van */
 .van{position:relative;margin:34px 0 46px;border:4px solid var(--ink);background:#8b3a2f;padding:34px clamp(14px,4vw,48px) 20px;border-radius:6px 6px 0 0}
 .van::before{content:"";position:absolute;left:-14px;right:-14px;top:-16px;height:24px;background:var(--ink);border-radius:12px 12px 4px 4px}
@@ -270,10 +283,11 @@ main h2{font-size:clamp(32px,4.6vw,56px)}
   .cargo{padding:4px 14px}
   .cargo li{grid-template-columns:1fr;gap:2px}
   .cargo a{justify-self:start}
+  .rounds{grid-template-columns:1fr;grid-template-rows:none;gap:20px}.rounds>li{display:block}
 }
 @media(max-width:700px){
   .hero{--u:.8px;--cw:230px;--gap:36px}
-  .logos{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;justify-items:center;gap:14px 20px;--h:46px}
+  .logos{--h:min(52px,(100vw - 88px)/6.93)}
   .bar{padding-top:16px}.copy{padding-top:28px}
   .sun{width:130px;right:9%;bottom:44%}
   .strip .hint{display:block;position:absolute;left:18px;right:18px;top:100%;margin-top:12px;text-align:center;color:var(--cream);font:400 17px/1.3 var(--type)}

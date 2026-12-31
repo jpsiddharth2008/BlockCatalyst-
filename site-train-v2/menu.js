@@ -26,7 +26,7 @@ const MENU = (() => {
   function draw() {
     const now = signedIn() + (read('bc-who') || ''); if (now === drawn) return; drawn = now;
     if (box) {
-      const event = [['index.html', 'Home'], ['index.html#tracks', 'Tracks'], ['index.html#timeline', 'Timeline']], rules = ['index.html#faq', 'Rules and FAQ'];
+      const event = [['index.html', 'Home'], ['index.html#tracks', 'Tracks'], ['index.html#timeline', 'Timeline'], ['index.html#judging', 'Judging']], rules = ['index.html#faq', 'Rules and FAQ'];
       const [first, ...others] = signedIn() ? mine() : [['register.html', 'Register']];
       const links = signedIn() ? [...others, ...event, rules] : [...event, ['index.html#prizes', 'Prizes'], rules, ['about.html', 'About'], ['b-rig.html', 'B-RIG']];
       box.innerHTML = `<a class="home" href="${at}index.html">Block<span>Catalyst</span></a>
