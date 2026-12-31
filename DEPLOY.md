@@ -6,7 +6,7 @@ This puts a **demo** online: made-up people only, no real student data yet. It t
 |---|---|
 | The pages people see | Vercel, from the folder `site-train-v2` |
 | Logins, teams, scores | Supabase |
-| The code | GitHub: branch `dev` for trying changes, branch `production` for the site people see |
+| The code | GitHub: branch `dev` for development, branch `main` for production (the site people see) |
 
 The GitHub project is public, so everything in it can be read by anyone. **Never put these in a file here, in a chat or in a screenshot:** the database password, the secret key (`sb_secret_...` or `service_role`), or any login.
 
@@ -54,11 +54,8 @@ Do **not** run these on the online project: `supabase db reset --linked` or `--r
    | Output Directory | empty |
 
    **Never choose `site-train`, and never leave Root Directory empty.** The old version must not go online.
-   If `site-train-v2` is not in the list, it is because Vercel is looking at the branch `main`, which does not have that folder. In that case turn on **Override** for Build Command and type `exit 1`, so that this first try stops on purpose. Step 5 puts the right folder in.
-4. Press **Deploy**. This first try uses `main`, so **expect it to fail**. Nothing is wrong; go to the project's **Settings**.
-5. **Settings > Build and Deployment > Root Directory**: it must say `site-train-v2`. Save. If you typed `exit 1` as the Build Command, turn that Override on with an empty box.
-6. **Settings > Environments > Production > Branch Tracking**: change `main` to `production`. Save.
-7. **Settings > Domains**: note the site's address, such as `https://something.vercel.app`. This is the one to share.
+4. Press **Deploy**. Vercel puts the branch `main` online by itself, so no branch setting is needed. Until Part C is done the pages open, but nobody can log in or register.
+5. **Settings > Domains**: note the site's address, such as `https://something.vercel.app`. This is the one to share.
 
 ## Part C. Connect the two
 1. In Supabase, open **Connect** at the top of the project, or **Settings > API Keys**. Copy the **Project URL** and the **publishable** key (`sb_publishable_...`). These two are meant to be public.
@@ -77,9 +74,9 @@ Do **not** run these on the online project: `supabase db reset --linked` or `--r
        git push
 
    If a window asks you to sign in to GitHub, choose the browser and use the account that owns the project.
-5. On GitHub, open a **pull request** with base `production` and compare `dev`, then **Merge**. Vercel puts it online in about a minute; watch it under **Deployments**.
+5. On GitHub, open a **pull request** with base `main` and compare `dev`, then **Merge**. Vercel puts it online in about a minute; watch it under **Deployments**.
 6. In Supabase, open **Authentication > URL Configuration**:
-   - **Site URL**: your address from Part B step 7.
+   - **Site URL**: your address from Part B step 5.
    - **Redirect URLs**: add your address followed by `/**`, for example `https://something.vercel.app/**`.
    - Add the fixed address of `dev` too, also with `/**`. It looks like `https://PROJECT-git-dev-YOURNAME.vercel.app`; copy it from the `dev` deployment in Vercel.
 
@@ -98,7 +95,7 @@ Use a private browser window, on the address you will share.
 2. Change something, look at it on your computer, run `python stamp.py`.
 3. `git add` the files you changed, `git commit -m "What you changed"`, `git push`.
 4. Open the `dev` preview address in Vercel and look at it there.
-5. When it is good, open a pull request from `dev` into `production` and merge it. That updates the real site.
+5. When it is good, open a pull request from `dev` into `main` and merge it. That updates the real site.
 
 If a bad change gets through: on the project's overview in Vercel, choose **Instant Rollback** to return to the version before it. After that, new changes do not go live by themselves until you choose **Manage** in the same place and confirm the newest good version.
 If the database needs a change, add a new numbered file in `backend/supabase/migrations`, test it, then repeat Part A step 3. Never edit an old one.
@@ -107,7 +104,7 @@ If the database needs a change, add a new numbered file in `backend/supabase/mig
 ## Good to know
 - **Emails.** Supabase's own email service sends only to members of your Supabase team, and only 2 an hour. So visitors cannot finish signing up or reset a password yet. That is why the demo uses ready-made accounts. An email service must be connected before the real event.
 - **Sleeping.** A free Supabase project pauses after about 7 days with little use. Open the dashboard and choose **Resume project**. Check it the day before you show the site to anyone.
-- **Previews ask for a Vercel login.** Only you can open the `dev` address. Send people the `production` address, which is open to all.
+- **Previews ask for a Vercel login.** Only you can open the `dev` address. Send people the `main` address, which is open to all.
 - **Search engines** are asked to stay away by `noindex` in `site-train-v2/vercel.json`. Remove that line when the real site opens.
 - **Who makes the commits.** On Hobby, commits must come from the GitHub account that owns the Vercel project. Vercel says collaboration is free for public projects, but Hobby does not support it for private ones. So if you make this project private, teammates' commits will not deploy. Some users report blocks from "Co-authored-by" lines in commits; Vercel's guides do not mention it. If a deployment is blocked for that reason, make a new commit yourself without such a line.
 - **Before real students use it,** do the lists "Before going live" in `backend/README.md` and "Before publishing" in `CLAUDE.md`.

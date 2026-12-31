@@ -25,8 +25,8 @@ The user keeps the sunset look. Three dusk heroes were tried and rejected (25 De
 - 30 Dec 2026: pointing at a carriage with a mouse opens its card until the mouse leaves; a click, tap or key keeps it open. `demo/carriages.html` is a draft where each card is an opened wagon with its facts shown as things inside. The user has not chosen between them yet; `make.py` makes the draft from the real home page plus `carriages.css` and `carriages.js`.
 - Admin, evaluator, check-in and project pages are built and connected to the test backend.
 - `demo/` holds sample copies of the admin, judge, check-in, My team, ticket and results pages with made-up data and no login, for showing people. Never upload it with the site; the real pages keep their login. After changing anything in `site-train/`, run `python stamp.py`: it updates the `?v=` codes on style and script links (browsers otherwise mix old saved files with new pages) and remakes the demo pages.
-- The `backend` branch is not merged into `main` until the user says so.
-- Going online (31 Dec 2026): `DEPLOY.md` has the steps. Vercel serves `site-train-v2/` from the `production` branch and shows `dev` as a preview; the hosted Supabase values go in `ONLINE` in `site-train-v2/config.js`.
+- Branches (user's decision, 31 Dec 2026): `main` is production and goes live by itself, `dev` is development. Work on `dev`; it reaches `main` by a pull request.
+- Going online (31 Dec 2026): `DEPLOY.md` has the steps. Vercel serves `site-train-v2/` from the `main` branch and shows `dev` as a preview; the hosted Supabase values go in `ONLINE` in `site-train-v2/config.js`.
 
 ## Main version (30 Dec 2026)
 `site-train-v2/` is a full copy of `site-train/` made easier to use after an independent review, and the user then chose it as the main site. Main: http://localhost:5185, earlier: http://localhost:5184. Same backend and logins. `demo/` sample pages come from the main one; only the `carriages.html` draft uses the earlier one.

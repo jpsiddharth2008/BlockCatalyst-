@@ -19,14 +19,14 @@ Then open http://localhost:8000. Dates, prizes, tracks and other details are in 
 After changing any file in `site-train-v2/`, run `python stamp.py` before saving your work. Without it, visitors can get your new page with their browser's old styles.
 
 ## Put it online
-Follow `DEPLOY.md`. Two branches matter: `production` is the site people see, `dev` is where changes are tried first.
+Follow `DEPLOY.md`. Two branches matter: `main` is production (the site people see), `dev` is development, where changes are tried first.
 
 ## Work on it together
-1. Get the latest: `git pull`
+1. Get the latest: `git switch dev` then `git pull`
 2. Make a branch: `git switch -c your-change`
 3. Save your work: `git add .` then `git commit -m "What you changed"`
 4. Upload it: `git push -u origin your-change`
-5. Open a pull request on GitHub and ask a teammate to look at it.
+5. Open a pull request into `dev` on GitHub and ask a teammate to look at it.
 
 ## Rules
 - Never commit passwords, secret keys or student data. `config.js` is public once the site is online.
